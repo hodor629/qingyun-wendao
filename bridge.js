@@ -115,7 +115,7 @@ const screens=Object.fromEntries(modes.map(modeName=>{
 const feedback=document.createElement('p');
 feedback.id='activityStatus';feedback.setAttribute('role','status');feedback.hidden=true;
 activityView.append(feedback);
-let mode='',page='',clue='',craftTask=null,body;
+let mode='',page='',clue='',craftTask=null,marketReading=false,body;
 function extra(){
  const h=s.bridgeHub;
  for(const k of ['base','finds','done','trail','seam'])if(!Number.isSafeInteger(h[k])||h[k]<0)h[k]=0;
@@ -198,7 +198,7 @@ function launch(m,destination){
 function selectActivity(destination){
  const pages=availableActivities(mode);
  page=pages.some(([id])=>id===destination)?destination:pages[0][0];
- clue='';craftTask=null;activityView.scrollTop=0;
+ clue='';craftTask=null;marketReading=false;activityView.scrollTop=0;
  showHub();
 }
 const hb=activityButton;
@@ -278,10 +278,10 @@ function combatActivity(){
   (preview.win?'按推荐打法有望获胜。':'按推荐打法风险较高，可先淬器或参悟。')+'</p>'+entry+'</div></div>'+preparation+merit;
 }
 function storyActivity(){
- if(page==='shop')return pharmacy();
+ if(page==='shop')return marketScene(s.marketStory,marketReading)+(marketReading?'':pharmacy());
  if(page==='fox')return '<div class="fox-card">'+entranceIcon('fox')+'<div><h2>寒潭灵狐</h2><label>亲密 '+s.foxBond+'/5 <progress max="5" value="'+s.foxBond+'"></progress></label><p>亲密达到 2 可设为援护，每场减轻一次重击。</p>'+
   '<div class="actions">'+hb('喂两株药草','feed')+hb(s.foxGuard?'切换为随行':'切换为援护','foxguard')+'</div></div></div>';
- return people()+(s.level===9?'<article class="story-letter">'+entranceIcon('letter')+'<h2>卷末来信 · 沉星古墟</h2><p>沈砚说，古墟的封印松了。</p>'+hb('前往沉星古墟','ruins')+'</article>':'');
+ return people()+row('坊市旧账','方谨的药铺买卖照旧。进去看看，当年的事会不会还有下文。',hb('去坊市','page:shop'))+(s.level===9?'<article class="story-letter">'+entranceIcon('letter')+'<h2>卷末来信 · 沉星古墟</h2><p>沈砚说，古墟的封印松了。</p>'+hb('前往沉星古墟','ruins')+'</article>':'');
 }
 function showHub(){
  const pages=availableActivities(mode);
@@ -332,6 +332,25 @@ function handleHub(id){const [op,v,target]=id.split(':'),h=extra(),j=bountyById.
  clue='';
  switch(op){
  case 'nav':launch(v,target);return;
+ case 'market':{
+  if(mode!=='故人'||page!=='shop'||!s.school)return;
+  if(v==='open'||v==='close'){
+   marketReading=v==='open';
+   showHub();return;
+  }
+  if(!marketReading)return;
+  const outcome=chooseMarketStory(s.marketStory,v);
+  if(!outcome)return;
+  if(s.marketStory.ending)record('坊市旧账 · '+outcome);
+  save();
+  showHub();
+  const nextHeading=body.querySelector('article:last-child h3');
+  if(nextHeading){
+   nextHeading.tabIndex=-1;
+   nextHeading.focus();
+  }
+  return;
+ }
  case 'charm':
   if(page==='tower'&&towerCharmAvailable()&&!s.towerCharm&&Object.hasOwn(towerCharms,v)){
    s.towerCharm=v;clue='已选择 '+towerCharms[v].name+'，当前层有效。';

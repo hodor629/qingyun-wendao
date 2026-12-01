@@ -11,7 +11,7 @@ const towerCharms = {
 const towerRecipeFloor = 3;
 const routes = {救助:'你用真火烘干残页。沈砚记下你的名字，约你月下再见。',查证:'你帮沈砚查出剑谱上的旧印。药师陆微认出了印主，请你入山取证。',交易:'你用干粮换下半式剑诀。沈砚说，另一半得凭真本事来赢。'};
 const titles = ['初入青山','炼气二层','炼气三层','炼气四层','炼气五层','炼气六层','炼气七层','炼气八层','炼气九层','筑基初成'];
-function initial(){return {version:3,injured:false,intent:0,foxBond:0,foxGuard:false,bridgeFox:false,bridgeHub:{},ruins:0,origin:'',school:'',route:'',letter:false,sect:'',level:0,qi:0,coin:12,grass:2,ore:0,moon:0,pills:0,ward:0,towerCharm:'',tonic:1,weapon:0,mind:0,farm:0,pet:false,wins:0,tower:0,work:'吐纳',stamp:Date.now(),journal:[],battle:null,trek:0,visits:0}}
+function initial(){return {version:3,injured:false,intent:0,foxBond:0,foxGuard:false,bridgeFox:false,bridgeHub:{},marketStory:restoreMarketStory(),ruins:0,origin:'',school:'',route:'',letter:false,sect:'',level:0,qi:0,coin:12,grass:2,ore:0,moon:0,pills:0,ward:0,towerCharm:'',tonic:1,weapon:0,mind:0,farm:0,pet:false,wins:0,tower:0,work:'吐纳',stamp:Date.now(),journal:[],battle:null,trek:0,visits:0}}
 function migrate(raw){
  if(!raw||![1,2,3].includes(raw.version))return null;
  const result=initial();
@@ -61,6 +61,7 @@ function migrate(raw){
    result.battle.returnTo={mode:place.mode,page:place.page,scroll:Number.isFinite(place.scroll)?Math.max(0,Math.min(3000,place.scroll)):0};
   }
  }
+ result.marketStory=restoreMarketStory(raw.marketStory);
  capQi(result);
  return result
 }
