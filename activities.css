@@ -1,0 +1,275 @@
+#fieldTools {
+ position: absolute;
+ z-index: 11;
+ left: 50%;
+ bottom: calc(61px + env(safe-area-inset-bottom));
+ transform: translateX(-50%);
+ display: flex;
+ justify-content: center;
+ gap: 5px;
+ width: max-content;
+ max-width: calc(100% - 16px);
+ padding: 3px 6px;
+ border: 1px solid #ba9e625e;
+ border-radius: 9px 9px 0 0;
+ background: #0a231cee;
+}
+#fieldTools button {
+ padding: 4px 12px;
+ min-height: 30px;
+ color: #f4dfb1;
+ background: #183931;
+ border: 1px solid #b3a07655;
+ border-radius: 5px;
+ font-size: .84rem;
+ line-height: 1.24;
+}
+#crossing:has(#animatedBattle:not([hidden])) #fieldTools {
+ left: auto;
+ right: 7px;
+ top: max(8px, env(safe-area-inset-top));
+ bottom: auto;
+ transform: none;
+ background: transparent;
+ border: 0;
+ padding: 0;
+}
+#crossing:has(#animatedBattle:not([hidden])) #fieldTools button { padding: 4px 5px; font-size: .72rem; }
+#crossing:has(#cultivation:not([hidden])) #cultBridge { top: max(16px, env(safe-area-inset-top)); right: 10px; }
+#crossing:has(#cultivation:not([hidden])) .cult-controls { bottom: calc(104px + env(safe-area-inset-bottom)); }
+#crossing:not(.insideRoom) .bridgeFoot { bottom: calc(104px + env(safe-area-inset-bottom)); }
+@media (max-width: 700px) {
+ #fieldTools { bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+ #crossing:has(#cultivation:not([hidden])) .cult-controls { bottom: calc(89px + env(safe-area-inset-bottom)); }
+}
+
+#returnHome { color: #ffe9b6; border-color: #c4ab727d; }
+#crossing:has(#cultivation:not([hidden]), #animatedBattle:not([hidden])) #returnHome { display: none; }
+.rise-hint { margin: 4px 0; color: #ffe0a0; font-size: .875rem; line-height: 1.45; }
+.rise-hint:empty { display: none; }
+
+@media (max-width: 375px) {
+ #fieldTools button { padding-inline: 8px; }
+}
+
+/* Each workspace owns its content. The artwork and navigation stay in ordinary document flow. */
+#activityView {
+ position: absolute;
+ inset: 0 0 calc(104px + env(safe-area-inset-bottom));
+ display: block;
+ width: auto;
+ max-width: none;
+ margin: 0;
+ z-index: 7;
+ overflow: auto;
+ overscroll-behavior: contain;
+ scrollbar-width: thin;
+ background: #102522;
+ color: #f4ebd2;
+ padding: 0 0 16px;
+}
+#activityView[hidden], #activityView [hidden] { display: none; }
+#activityView #rooms { position: relative; inset: auto; z-index: auto; background: #0c201d; }
+#activityView .roomName {
+ position: relative;
+ inset: auto;
+ padding: max(10px, env(safe-area-inset-top)) 16px 9px;
+ border-bottom: 1px solid #c5b78333;
+ background: #102522;
+}
+#activityView .roomName::before { display: none; }
+#activityView .roomName small { font-size: .73rem; letter-spacing: .16em; }
+#activityView .roomName h1 {
+ margin: 2px 0 0;
+ font-size: clamp(1.5rem, 6.3vw, 2.15rem);
+ line-height: 1.15;
+ letter-spacing: .065em;
+}
+#activityView .scStage { position: relative; height: clamp(126px, 27dvh, 280px); }
+#activityView #rooms[data-sys="斗法"] .scStage { height: clamp(110px, 20dvh, 230px); }
+#activityView #rooms[data-sys="百艺"] .scStage { height: clamp(130px, 30dvh, 290px); }
+#activityView #rooms[data-sys="修行"] .scStage { height: clamp(118px, 24dvh, 255px); }
+/* Keep the dock in the same place with or without a workspace open. */
+#crossing #hubDock { top: auto; margin: 0; }
+.entrance-main { --atlas: url("art/activity-main.webp"); }
+.entrance-tools { --atlas: url("art/activity-tools.webp"); }
+.entrance-extras { --atlas: url("art/activity-extras.webp"); }
+#crossing #hubDock .entrance-icon {
+ width: 28px;
+ height: 28px;
+ border: 0;
+ border-radius: 6px;
+ background: #102420 var(--atlas) var(--fish-x) var(--fish-y) / 400% 200% no-repeat;
+ box-shadow: none;
+}
+#crossing #hubDock button { min-height: 44px; margin: 0; padding: 1px 0; }
+#crossing #hubDock button.picked .entrance-icon { outline: 1px solid #e9c782; outline-offset: 0; }
+#crossing .activity-nav {
+ position: static;
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ padding: 9px 12px;
+ margin: 0;
+ background: #112926;
+ border: solid #c5b78336;
+ border-width: 1px 0;
+}
+#crossing .activity-nav[hidden] { display: none; }
+#crossing .activity-nav button {
+ flex: 1 0 68px;
+ display: grid;
+ justify-items: center;
+ align-content: center;
+ gap: 3px;
+ min-width: 0;
+ min-height: 65px;
+ padding: 4px;
+ background: #17332e;
+ color: #e5e3cc;
+ border: 1px solid #c1aa743c;
+ border-radius: 8px;
+ font-size: .82rem;
+ line-height: 1.25;
+}
+#crossing .activity-nav button[aria-current="page"] { background: #2c4536; color: #ffe6a4; border-color: #d3b674; }
+#crossing .activity-nav .entrance-icon { width: 29px; }
+
+.activity-screen {
+ padding: 13px 12px 4px;
+ font-size: .94rem;
+}
+.activity-screen h2, .activity-screen h3 { margin: 0 0 5px; font: 700 1.09rem/1.35 "Songti SC", STSong, serif; color: #fff0c6; }
+.activity-screen p { margin: 0 0 8px; line-height: 1.53; }
+.activity-screen article { border: 0; padding: 0; }
+.activity-screen .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.activity-screen button {
+ min-height: 38px;
+ padding: 5px 10px;
+ background: #263e35;
+ color: #fff1c7;
+ border: 1px solid #c1a46b8a;
+ border-radius: 7px;
+ font-size: .88rem;
+}
+.activity-screen button.primary, .activity-screen button[aria-pressed="true"] { background: #dfc28b; color: #223428; font-weight: 700; }
+.activity-screen button:focus-visible, #crossing .activity-nav button:focus-visible { outline: 2px solid #ffe5a5; outline-offset: 2px; }
+#activityStatus {
+ margin: 8px 12px 0;
+ padding: 7px 9px;
+ border: 1px solid #b79b5566;
+ border-radius: 7px;
+ background: #122724;
+ color: #ffe3a1;
+ font-size: .87rem;
+}
+
+/* 悬赏堂 */
+.bounty-board { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
+.bounty-board li { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 10px; border-radius: 7px; background: #ded0a7; color: #344034; border: 1px solid #fcdfa3; }
+.bounty-board .entrance-icon { width: 32px; margin-bottom: 5px; }
+.bounty-board h2 { color: #283424; }
+.bounty-board p { flex: 1; font-size: .84rem; }
+.bounty-board footer { display: flex; flex-wrap: wrap; gap: 2px 7px; margin-bottom: 5px; color: #4f3d1d; font-size: .83rem; }
+.bounty-board [data-hub="claim"] { background: #375242; }
+[data-page="jobs"] .bounty-board { grid-template-columns: 1fr; }
+
+/* 云雾山 */
+.expedition-route { list-style: none; padding: 0 0 0 11px; margin: 0; }
+.expedition-route li { position: relative; display: grid; grid-template-columns: 31px 1fr; align-items: start; gap: 8px; padding: 7px 5px 7px 11px; border-left: 1px solid #91aa7c78; color: #bec7b4; }
+.expedition-route li[aria-current="step"] { background: #263e31; border-left: 3px solid #dfc681; border-radius: 0 8px 8px 0; padding: 10px 8px; color: #f1ebd4; }
+.expedition-route li:not([aria-current]) h2 { margin-top: 4px; color: #c7d3b9; font-size: .91rem; }
+.expedition-route .done h2 { color: #b1c28a; }
+.expedition-route .entrance-icon { width: 27px; }
+.expedition-encounter,.sect-seal { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: start; padding: 10px; background: #1b332d; border-radius: 9px; }
+
+/* 论剑台 */
+.trial-card { display: grid; grid-template-columns: minmax(72px, .36fr) 1fr; gap: 12px; border: 1px solid #ae87577e; border-radius: 8px; overflow: hidden; background: #302827; }
+.trial-card > div:last-child { padding: 11px 8px 11px 0; min-width: 0; }
+.trial-image { min-height: 145px; background-size: cover; background-position: center 24%; background-color: #252320; }
+.trial-stats { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 9px; }
+.trial-stats div { background: #4b3831; border-radius: 4px; padding: 3px 5px; }
+.trial-stats dt { color: #ecd0aa; font-size: .72rem; }
+.trial-stats dd { margin: 0; color: #fff4d9; font-size: 1rem; }
+
+/* 听溪渡 */
+.fishing-landing,.resource-grid { display: grid; gap: 7px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.fishing-landing > div { grid-column: 1/-1; }
+.resource-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.activity-screen .activity-tile { display: grid; justify-items: center; align-content: center; gap: 6px; min-width: 0; min-height: 70px; padding: 5px; background: #15413d; border-color: #82b8a665; }
+.activity-tile .entrance-icon { width: 36px; }
+.activity-tile strong { display: block; font-size: .85rem; overflow-wrap: anywhere; }
+.resource-clue p { color: #c8ded1; }
+.treasure-map { padding: 8px 12px; margin-bottom: 7px; border-radius: 6px; background: #d4c092; color: #32382b; }
+.treasure-map h2 { color: #443821; }
+.treasure-map blockquote { margin: 2px 0; }
+.journey-track { display: flex; gap: 8px; margin: 0 0 5px; }
+.journey-track span { display: grid; place-items: center; width: 24px; height: 24px; background: #baa979; border-radius: 50%; color: #443821; }
+.journey-track [aria-current] { background: #365443; color: #ffedb9; }
+.fish-sales,.merchant-stock { list-style: none; padding: 0; margin: 0; }
+.fish-sales li,.merchant-stock li { display: grid; grid-template-columns: 42px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 7px 2px; border-bottom: 1px solid #b9ae7750; }
+.fish-sales span,.merchant-stock small { display: block; font-size: .79rem; color: #d8d7b8; }
+
+/* 丹房、锻器坊 */
+.recipe-book,.sect-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.recipe-book article,.sect-choices article,.forge-console,.craft-console { padding: 10px; border: 1px solid #b18e605e; border-radius: 8px; background: #3a2c26; }
+.recipe-book .game-icon { width: 38px; }
+.ingredient-stock { color: #ecc99d; }
+.craft-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; padding: 0; margin: 8px 0; list-style: none; }
+.craft-steps li { padding: 6px 3px; text-align: center; border: 1px solid #b6896255; border-radius: 5px; color: #e8d7be; font-size: .78rem; }
+.craft-steps [aria-current] { background: #7d4535; color: #fff1cc; border-color: #f0b176; }
+.craft-steps .done { background: #2d4b37; }
+
+/* 故人、宗门与修行 */
+.dialogue-sheet { padding: 11px; border-inline-start: 3px solid #d0a880; border-radius: 6px; background: #393329; color: #f1e3c4; }
+.speaker,.console-realm { display: flex; gap: 8px; align-items: center; }
+.speaker .entrance-icon,.story-letter .entrance-icon { width: 31px; }
+.dialogue-sheet blockquote { margin: 5px 0 9px; }
+.activity-screen .story-letter { margin-top: 8px; padding: 9px; border: 1px solid #d4b17e60; border-radius: 6px; background: #2f2c23; }
+.fox-card,.quiet-stat { display: flex; gap: 9px; align-items: center; margin-bottom: 6px; }
+.fox-card label { display: block; }
+.fox-card .entrance-icon,.quiet-stat .entrance-icon,.console-realm .entrance-icon { width: 45px; flex: none; }
+.sect-choices article { background: #2a343b; border-color: #b7c3ce55; }
+.sect-choices .entrance-icon { width: 38px; }
+.sect-journal { margin: 0; padding: 5px 0 2px 20px; border-left: 2px solid #8299a0; }
+.sect-journal li { margin: 0 0 7px; color: #dce4d4; }
+.cultivation-console { padding: 12px; border: 1px solid #a3c8b45f; border-radius: 10px; background: #183b35; }
+.activity-meter { margin: 7px 0 9px; }
+.activity-meter span { float: right; }
+.activity-meter progress,.fox-card progress { width: 100%; accent-color: #acd3a5; }
+.field-work { border: 1px solid #acc49c61; border-radius: 7px; margin: 0; }
+.activity-screen .rise-hint { margin: 6px 0 0; }
+
+#crossing #animatedBattle .arenaControls {
+ inset: auto max(8px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+ width: auto;
+ transform: none;
+ z-index: 2;
+}
+#animatedBattle .arenaMoves { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+#animatedBattle .arenaMoves button {
+ width: 100%;
+ min-width: 0;
+ min-height: 36px;
+ margin: 0;
+ padding: 3px 4px;
+ line-height: 1.2;
+ font-size: clamp(.74rem, 3.2vw, .88rem);
+ overflow-wrap: anywhere;
+}
+#animatedBattle #arenaLog {
+ margin: 0 0 5px;
+ color: #f6ecd2;
+ font-size: .8rem;
+ line-height: 1.35;
+ max-height: 4.1em;
+ overflow: auto;
+}
+#breakthroughTarget { margin: 4px 0 8px; color: #f2deb0; }
+#breakthroughSteps { display: grid; gap: 7px; list-style: none; margin: 0; padding: 0; }
+#breakthroughSteps li { padding: 8px; border: 1px solid #b89e6662; border-radius: 7px; background: #162d28; }
+#breakthroughSteps strong { color: #ffe3a1; font-size: .9rem; }
+#breakthroughSteps p { margin: 3px 0 5px; font-size: .85rem; color: #dde8dc; }
+.activity-screen .bounty-quota { color: #e7c98a; font-size: .84rem; }

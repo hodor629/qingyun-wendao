@@ -2,31 +2,60 @@
 (()=>{
 const scene=document.createElement('section');
 scene.id='crossing';scene.setAttribute('aria-label','青石桥夜游');
-scene.innerHTML='<div id="world"><div id="traveler"><img src="art/walk.webp" alt="自己的角色"></div></div><canvas id="ether"></canvas><div class="bridgeHud"><div><small>云州 · 夜游</small><strong>青石桥</strong><small id="bridgeRank"></small></div><button id="leaveBridge">第一卷手记</button></div><div class="bridgeFoot"><small id="walkHint">点石路行走，点人或地点走近查看</small><div><button id="west" aria-label="向西走">向西</button><button id="east" aria-label="向东走">向东</button></div></div><section id="bridgePanel" hidden></section>';
+scene.innerHTML='<div id="world"><div id="traveler"><img src="art/walk.webp" alt="自己的角色"></div></div><canvas id="ether"></canvas><div class="bridgeHud"><div><small>云州 · 夜游</small><strong>青石桥</strong><small id="bridgeRank"></small></div></div><div class="bridgeFoot"><small id="walkHint">点石路行走，点人或地点走近查看</small><div><button id="west" aria-label="向西走">向西</button><button id="east" aria-label="向东走">向东</button></div></div><section id="bridgePanel" hidden></section>';
 document.body.append(scene);
 const world=$('world'),hero=$('traveler'),panel=$('bridgePanel'),canvas=$('ether'),ctx=canvas.getContext('2d');
+const SFX=window.SFX||{on:true,toggle(){return true},hit(){},skill(){},hurt(){},guard(){},heal(){},win(){},lose(){},rise(){},coin(){},bite(){},ui(){},deny(){},buzz(){}};
 const spots=[['沈砚',.223,.465,.115,.708],['白狐',.522,.593,.61,.705],['引气台',.81,.54,.81,.595]];
 let pos=.34,y=.71,target=pos,targetY=y,camera=0,ww,hh,dy,raf,last=0,pending=null,sitting=false,held=0,burst=0;
 function size(){const w=scene.clientWidth,h=scene.clientHeight;hh=Math.max(h,w/1.5);ww=hh*1.5;dy=(h-hh)*.62;world.style.width=ww+'px';world.style.height=hh+'px';canvas.width=w;canvas.height=h}
-function updateRank(){$('bridgeRank').textContent=(s.level?titles[s.level]:'炼气一层')+'　·　修为 '+Math.floor(s.qi)}
+function setText(node,text){if(node.textContent!==text)node.textContent=text}
+function updateRank(){setText($('bridgeRank'),(s.level?titles[s.level]:'炼气一层')+'　·　修为 '+Math.floor(s.qi)+' / '+requirement())}
 function dismiss(){panel.hidden=true;held=0;sitting=false;hero.classList.remove('sitting');hero.firstChild.src='art/walk.webp'}
 function show(title,body,options){panel.replaceChildren();let h=document.createElement('h2'),p=document.createElement('p');h.textContent=title;p.textContent=body;panel.append(h,p);for(const [label,fn] of options){let b=document.createElement('button');b.textContent=label;b.onclick=fn;panel.append(b)}panel.hidden=false}
-function commit(op){act(op);save();updateRank()}
+function fxState(){
+ return JSON.stringify([s.origin,s.school,s.route,s.letter,s.sect,s.level,s.qi,s.coin,s.ore,s.grass,s.moon,s.pills,s.ward,s.tonic,s.weapon,s.mind,s.farm,s.work,s.trek,s.visits,s.ruins,s.foxBond,s.foxGuard,s.bridgeHub])
+}
+function commit(op){
+ accrue();
+ const before=fxState(),notice=$('notice').textContent;
+ const wasFighting=!!s.battle;
+ act(op);
+ if(!wasFighting&&s.battle)s.battle.returnTo=activityLocation();
+ save();updateRank();
+ const [key,value]=op.split(':');
+ if(fxState()!==before||key==='sit'||key==='work'){
+  SceneEvents.play(key==='route'&&value==='救助'?'dry':key==='sect'&&value==='散修'?'wander':key,rooms.active())
+ }else if($('notice').textContent!==notice&&['tonic','brew','forge','mind','farm','buyore','buymoon','sell','rise','tower','fox'].includes(key)){
+  SceneEvents.play('blocked',rooms.active())
+ }
+}
 function character(done){if(!s.origin){show('你从何处来？','沈砚把伞往你这边挪了挪。',Object.keys(origins).map(v=>[v,()=>{commit('origin:'+v);character(done)}]));return}
  if(!s.school){show('你修哪一道？','选定初修方向，桥上的经历将记入人物存档。',Object.keys(schools).map(v=>[v,()=>{commit('school:'+v);done()}]));return}done()}
 function meet(){if(!s.route){show('沈砚','“道友，借个火。我这本剑谱，再淋下去只剩个封皮了。”',[...Object.keys(routes).map(v=>[({救助:'替他烘书',查证:'查验旧印',交易:'换半式剑诀'})[v],()=>{commit('route:'+v);meet()}]),['先告辞',dismiss]]);return}show('沈砚',routes[s.route],[['继续游历',dismiss]])}
 function fox(){if(s.bridgeFox){show('桥边白狐','它认出了你的脚步，凑过来轻轻蹭了蹭你的衣角。',[['摸摸它，继续走',dismiss]]);return}
- show('桥边白狐','它的爪上扎着一枚细刺。见你走近，它把伤爪藏在尾巴下面。',[['蹲下替它拔刺',()=>{s.bridgeFox=true;s.grass+=2;record('桥边白狐衔来两株药草。');save();show('受赠 · 药草两株','它绕着你转了一圈，从石缝里叼出两株灵草。',[['收好药草',dismiss]])}],['让它歇息',dismiss]])}
+ show('桥边白狐','它的爪上扎着一枚细刺。见你走近，它把伤爪藏在尾巴下面。',[['蹲下替它拔刺',()=>{s.bridgeFox=true;s.grass+=2;record('桥边白狐衔来两株药草。');save();SceneEvents.play('fox','');show('受赠 · 药草两株','它绕着你转了一圈，从石缝里叼出两株灵草。',[['收好药草',dismiss]])}],['让它歇息',dismiss]])}
 function meditate(){sitting=true;hero.classList.add('sitting');hero.firstChild.src='art/lotus.webp';
  show('引气入体','按住吐纳两秒，让灵气汇入丹田。',[['长按吐纳',()=>{}],['起身',dismiss]]);
  let b=panel.querySelector('button');const start=()=>{if(!held){held=performance.now();b.textContent='聚气中…'}};b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);start()};b.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();start()}};b.onpointerup=b.onpointercancel=b.onkeyup=()=>{held=0;b.textContent='长按吐纳'};
- if(s.level<9&&s.qi>=requirement()){let rise=document.createElement('button');rise.textContent='冲击境界';rise.onclick=()=>{let before=s.level;commit('rise');if(before!==s.level){burst=performance.now();show('破境 · '+titles[s.level],'周身灵息贯通，剑光掠过水面。',[['继续吐纳',meditate],['起身',dismiss]])}else panel.querySelector('p').textContent='筑基需要一枚筑基丹，并完成山门选择。'};panel.append(rise)}}
+ const rise = document.createElement('button');
+ rise.textContent = '冲击境界';
+ rise.onclick = () => {
+  const before = s.level;
+  commit('rise');
+  if (before !== s.level) {
+   burst = performance.now();
+   show('破境 · '+titles[s.level], '周身灵息贯通，剑光掠过水面。', [['继续吐纳',meditate],['起身',dismiss]]);
+  } else openBreakthroughGuide();
+ };
+ panel.append(rise);
+}
 function arrive(i){if(s.battle){show('斗法尚未结束','先回第一卷完成当前斗法。',[['返回斗法',()=>launch('斗法')]]);return}character([meet,fox,meditate][i])}
 function go(x,py=.71,i=null){dismiss();target=Math.min(.96,Math.max(.04,x));targetY=py;pending=i;hero.classList.toggle('left',target<pos)}
 spots.forEach(([name,x,h,dx,py],i)=>{let b=document.createElement('button');b.className='poi';b.textContent=name;b.style.left=x*100+'%';b.style.top=h*100+'%';b.onclick=e=>{e.stopPropagation();go(dx,py,i)};world.append(b)});
-world.onclick=e=>{const x=(e.clientX+camera)/ww;let i=Math.abs(x-.22)<.035?0:Math.abs(x-.52)<.035?1:Math.abs(x-.81)<.06?2:-1;if(i>=0)go(spots[i][3],spots[i][4],i);else go(x)};
+world.onclick=e=>{const x=(e.clientX-scene.getBoundingClientRect().left+camera)/ww;let i=Math.abs(x-.22)<.035?0:Math.abs(x-.52)<.035?1:Math.abs(x-.81)<.06?2:-1;if(i>=0)go(spots[i][3],spots[i][4],i);else go(x)};
 $('east').onclick=()=>go(pos+.18);$('west').onclick=()=>go(pos-.18);
-function animate(now){if(scene.hidden)return;if(!cultivation.hidden||!arena.hidden||rooms.active()){last=now;raf=requestAnimationFrame(animate);return}let dt=Math.min(.05,(now-last)/1000||0);last=now;
+function animate(now){if(!bridgeVisible())return;let dt=Math.min(.05,(now-last)/1000||0);last=now;
  let d=target-pos,v=targetY-y,len=Math.hypot(d,v*.667),step=Math.min(1,dt*.21/(len||1));pos+=d*step;y+=v*step;
  hero.classList.toggle('moving',len>.002);hero.style.left=pos*100+'%';hero.style.top=y*100+'%';
  camera=Math.max(0,Math.min(ww-scene.clientWidth,pos*ww-scene.clientWidth*.5));world.style.transform='translate('+(-camera)+'px,'+dy+'px)';
@@ -36,38 +65,110 @@ function animate(now){if(scene.hidden)return;if(!cultivation.hidden||!arena.hidd
  if(sitting&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let x=pos*ww-camera,cy=y*hh+dy-hh*.075,t=now/1000;for(let i=0;i<34;i++){let u=(i/34+t*(held?.65:.19))%1,r=(1-u)*Math.min(160,ww*.15);let a=i*2.4+t+u*4;ctx.fillStyle='rgba(171,255,224,'+(.2+u*.8)+')';ctx.beginPath();ctx.arc(x+Math.cos(a)*r,cy+Math.sin(a)*r*.55,1+u*1.7,0,7);ctx.fill()}let a=t*2;ctx.save();ctx.translate(x+Math.cos(a)*hh*.105,cy+Math.sin(a)*hh*.04);ctx.rotate(Math.sin(a)*.6+.7);ctx.fillStyle='#ddffed';ctx.shadowBlur=8;ctx.shadowColor='#77ffcf';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(3,5);ctx.lineTo(0,11);ctx.lineTo(-3,5);ctx.fill();ctx.restore()}
  if(burst&&now-burst<950){const u=(now-burst)/950;ctx.strokeStyle='rgba(187,255,222,'+(1-u)+')';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(pos*ww-camera,y*hh+dy,8+u*190,3+u*48,0,0,7);ctx.stroke()}
  raf=requestAnimationFrame(animate)}
-function open(){scene.hidden=false;size();last=0;updateRank();cancelAnimationFrame(raf);raf=requestAnimationFrame(animate)}
+function bridgeVisible(){return !scene.hidden&&!document.hidden&&cultivation.hidden&&arena.hidden&&!rooms.active()&&!fishing.active()}
+function startBridge(){
+ cancelAnimationFrame(raf);
+ if(bridgeVisible()){last=performance.now();raf=requestAnimationFrame(animate)}
+}
+function open(){scene.hidden=false;size();updateRank();startBridge()}
 const modes=['委托','探山','斗法','百艺','丹器','故人','宗门','修行'];
-const symbols=['帖','山','剑','渔','炉','缘','宗','道'];
-const dock=document.createElement('div');dock.id='hubDock';dock.setAttribute('aria-label','玩法入口');scene.append(dock);
-modes.forEach((m,i)=>{let b=document.createElement('button');b.innerHTML='<i>'+symbols[i]+'</i>'+m;b.onclick=()=>launch(m);dock.append(b)});
+const utility=document.createElement('div');
+utility.id='fieldTools';utility.setAttribute('aria-label','随身功能');
+for(const [label,icon,openPage] of [
+ ['行囊',atlasIcon(0,'supply-icon'),openBag],
+ ['溪鱼图鉴',fishIcon(fishSpecies[0]),openFishBook],
+ ['存档',entranceIcon('journal'),openSave]
+]){
+ const button=document.createElement('button');
+ button.type='button';button.innerHTML=icon+'<span>'+label+'</span>';button.onclick=openPage;utility.append(button);
+}
+const returnHome=document.createElement('button');
+returnHome.id='returnHome';returnHome.type='button';returnHome.innerHTML=entranceIcon('meditate')+'<span>回洞府</span>';
+returnHome.onclick=()=>{showHome();$('cultSit').focus({preventScroll:true})};
+utility.append(returnHome);
+scene.append(utility);
+const dock=document.createElement('nav');
+dock.id='hubDock';dock.setAttribute('aria-label','玩法入口');scene.append(dock);
+modes.forEach(modeName=>{
+ const button=document.createElement('button');
+ button.type='button';
+ button.innerHTML=entranceIcon(activityIconKeys[modeName])+'<span>'+modeName+'</span>';
+ button.onclick=()=>launch(modeName);
+ dock.append(button);
+});
 const guide=document.createElement('button');guide.id='hubGuide';scene.append(guide);
-const drawer=document.createElement('section');drawer.id='hubDrawer';drawer.hidden=true;drawer.innerHTML='<div class="drawerHead"><h2></h2><button aria-label="收起玩法">收起</button></div><div id="hubBody"></div>';scene.append(drawer);
-const body=$('hubBody');let mode='',fish=null,clue='';
-const rooms=makeRooms(scene,(key,index)=>{
- drawer.hidden=false;showHub();
- if(!s.school)return;
- const sections=[...body.querySelectorAll('article')];
- const targets={'委托':[0,Math.max(0,jobs.findIndex(j=>j.id===extra().job))],'探山':[0,0],'斗法':[0,1],'百艺':[0,1],'丹器':[0,1],'故人':[0,sections.length-1],'宗门':[0,sections.length-1],'修行':[0,2]};
- const target=sections[targets[key][index]];if(target){body.scrollTop+=target.getBoundingClientRect().top-body.getBoundingClientRect().top;(key==='修行'&&index===1?body.querySelector('[data-act=mind]'):target.querySelector('button'))?.focus({preventScroll:true})}
-},showHome);
-const jobs=[
- {id:'catch',name:'渔家晚炊',desc:'在河边钓到一条银鳞鱼，交给炊烟巷的婆婆。',dest:'百艺',need:()=>extra().fish>=1,pay:()=>extra().fish--,reward:12},
- {id:'mine',name:'旧渡口修缆',desc:'交付两份矿砂，帮船工修好渡船的铁环。',dest:'百艺',need:()=>s.ore>=2,pay:()=>s.ore-=2,reward:14},
- {id:'hunt',name:'石岭除患',desc:'接单后赢一场斗法，让商队安心过山。',dest:'斗法',need:()=>s.wins>extra().base,pay:()=>{},reward:18},
- {id:'maps',name:'山神旧藏',desc:'接单后在百艺中解开一次三站寻宝。',dest:'百艺',need:()=>extra().finds>extra().base,pay:()=>{},reward:25}
-];
+const activityView=document.createElement('main');
+activityView.id='activityView';activityView.hidden=true;activityView.setAttribute('aria-labelledby','sceneTitle');
+scene.append(activityView);
+const rooms=makeRooms(activityView);
+const activityNav=document.createElement('nav');
+activityNav.className='activity-nav';activityNav.setAttribute('aria-label','场景地标');
+activityView.append(activityNav);
+const screens=Object.fromEntries(modes.map(modeName=>{
+ const screen=document.createElement('section');
+ screen.className='activity-screen';
+ screen.setAttribute('aria-label',modeName+'玩法');
+ screen.hidden=true;
+ activityView.append(screen);
+ return [modeName,screen];
+}));
+const feedback=document.createElement('p');
+feedback.id='activityStatus';feedback.setAttribute('role','status');feedback.hidden=true;
+activityView.append(feedback);
+let mode='',page='',clue='',craftTask=null,body;
 function extra(){
- if(!s.bridgeHub||typeof s.bridgeHub!=='object')s.bridgeHub={};
  const h=s.bridgeHub;
- for(const k of ['fish','base','finds','done','chain','trail','seam'])if(!Number.isSafeInteger(h[k])||h[k]<0)h[k]=0;
- if(!jobs.some(j=>j.id===h.job))h.job='';
- return h
+ for(const k of ['base','finds','done','trail','seam'])if(!Number.isSafeInteger(h[k])||h[k]<0)h[k]=0;
+ if(!bountyById.has(h.job))h.job='';
+ return h;
+}
+function dailyBoard(){
+ const h=extra(), day=bountyDay();
+ if(h.bountyBoard?.day>=day)return h.bountyBoard;
+ h.bountyBoard=drawBountyBoard(h.job,day);
+ save();
+ return h.bountyBoard;
+}
+function activityLocation(){
+ return {mode,page,scroll:activityView.scrollTop};
+}
+function restoreActivity(place){
+ launch(place.mode,place.page);
+ activityView.scrollTop=place.scroll;
+}
+let fishingEntry;
+const fishing=makeFishingScene(scene,{
+ count:()=>fishSpecies.reduce((sum,fish)=>sum+fishCount(s,fish.id),0),
+ catchFish(fish){
+  accrue();
+  const h=extra(), record=h.fishRecord ??= {};
+  const caught=fishCaught(s,fish.id);
+  changeFishCount(s,fish.id,1);
+  record[fish.id]=caught+1;
+  s.qi+=fish.qi;
+  save();
+  hud();
+  return caught===0;
+ },
+ onExit(){
+  restoreActivity(fishingEntry);
+  body.querySelector('[data-hub="fish"]')?.focus({preventScroll:true});
+ },
+ openCollection:openFishBook,
+ onHome:()=>returnHome.click(),
+ sound:name=>SFX[name]()
+});
+function startFishing(){
+ fishingEntry=activityLocation();
+ SceneEvents.clear();
+ activityView.hidden=true;
+ rooms.exit();
+ fishing.open();
 }
 function hint(){
- const h=extra(),job=jobs.find(j=>j.id===h.job);
+ const job=bountyById.get(extra().job);
  if(s.battle)return ['斗法','战斗中 · 继续出招'];
- if(job)return [job.need()?'委托':job.dest,job.name+' · '+(job.need()?'回去交差':job.dest==='百艺'?'前往百艺':'前往斗法')];
+ if(job)return bountyReady(job,s)?['委托',job.name+' · 回去交差','jobs']:[job.mode,job.name+' · 前往'+job.mode,job.page];
  if(!s.route)return ['故人','桥头借火 · 去见沈砚'];
  if(!s.visits||s.trek)return ['探山','云雾山寻药 · '+(s.trek?'继续探索':'上山')];
  if(!s.letter)return ['故人','月下之约 · 拆开来信'];
@@ -75,18 +176,73 @@ function hint(){
  if(s.level===9&&s.ruins<4)return ['探山','沈砚来信 · 探查沉星古墟'];
  return ['委托','镇上有活 · 查看悬赏']
 }
-function hud(){const [m,t]=hint();guide.textContent=t+' ›';guide.onclick=()=>launch(m);updateRank();[...dock.children].forEach((b,i)=>b.classList.toggle('picked',rooms.active()===modes[i]))}
-function hideDrawer(){drawer.hidden=true;fish=null;clue='';hud()}
-drawer.querySelector('button').onclick=()=>{hideDrawer();note('点场景地标继续，也可回洞府。')};
-function launch(m){if(s.battle){showArena();return}clearTimeout(finishTimer);automatic=false;arena.hidden=true;cultivation.hidden=true;pending=null;target=pos;targetY=y;dismiss();mode=s.battle?'斗法':m;drawer.hidden=false;fish=null;clue='';body.scrollTop=0;showHub()}
-const hb=(text,id)=>'<button data-hub="'+id+'">'+text+'</button>';
-function jobPage(){const h=extra();return '<p>每次可接一桩，交差后获得灵石和等量修为。已完成 '+h.done+' 桩。</p>'+jobs.map(j=>{
- const active=h.job===j.id;let buttons=active?(j.need()?hb('交差领奖','claim'):hb('去'+j.dest,'nav:'+j.dest))+hb('放弃','drop'):h.job?'':hb('接下委托','accept:'+j.id);
- return row(j.name+(active?' · 已接':''),j.desc+' 酬金 '+j.reward+' 灵石。',buttons)}).join('')}
+function hud(){
+ const [m,t,subpage]=hint();
+ setText(guide,t);guide.onclick=()=>launch(m,subpage);updateRank();
+ const activeMode=fishing.active()?'百艺':rooms.active();
+ for(const [index,button] of [...dock.children].entries()){
+  const active=activeMode===modes[index];
+  button.classList.toggle('picked',active);
+  if(active)button.setAttribute('aria-current','page');
+  else button.removeAttribute('aria-current');
+ }
+}
+function closeActivities(){activityView.hidden=true;clue='';craftTask=null;hud()}
+function launch(m,destination){
+ fishing.close();SceneEvents.clear();
+ if(s.battle){showArena();return}
+ clearTimeout(finishTimer);automatic=false;arena.hidden=true;cultivation.hidden=true;
+ pending=null;target=pos;targetY=y;dismiss();mode=m;activityView.hidden=false;page='';
+ selectActivity(destination||(mode==='委托'&&extra().job?'jobs':''));
+}
+function selectActivity(destination){
+ const pages=availableActivities(mode);
+ page=pages.some(([id])=>id===destination)?destination:pages[0][0];
+ clue='';craftTask=null;activityView.scrollTop=0;
+ showHub();
+}
+const hb=activityButton;
+function jobPage(){
+ const h=extra(), current=bountyById.get(h.job), board=dailyBoard();
+ if(page==='jobs'&&!current)return row('手中委托','已累计交付 '+h.done+' 桩委托，可用功绩 '+bountyCredit()+'。',hb('查看今日悬赏','page:board'));
+ const quota='<p class="bounty-quota">今日已接 '+board.taken.length+' / '+dailyBountyLimit+' 单 · 北京时间 00:00 刷新</p>';
+ const shown=page==='jobs'?[current]:board.offers.filter(id=>!board.taken.includes(id)).map(id=>bountyById.get(id));
+ if(!shown.length)return quota+'<p>今天的悬赏已领完。'+(current?'可以在「手中委托」继续交差。':'新悬赏将在次日公布。')+'</p>';
+ return quota+(page==='board'&&current?'<p>手中还有一单，交付或放弃后才能接下一单。</p>':'')+
+  '<ul class="bounty-board">'+shown.map(job=>{
+   const active=h.job===job.id, ready=active&&bountyReady(job,s);
+   const controls=active?(ready?hb('交差领奖','claim'):hb('前往'+job.mode,'jobTravel'))+hb('放弃委托','drop'):
+    current?'':hb('揭下委托','accept:'+job.id);
+   return '<li>'+entranceIcon(job.icon)+'<h2>'+job.name+'</h2><p>'+job.desc+'</p>'+
+    '<footer><strong>'+job.reward+' 灵石 · '+job.reward+' 修为 · 1 功绩</strong>'+(active?'<span>'+(ready?'可交付':'进行中')+'</span>':'')+'</footer>'+
+    (controls?'<div class="actions">'+controls+'</div>':'')+'</li>';
+  }).join('')+'</ul>';
+}
 const marks=['柳根','石龛','渡口'];
 const trails=[['柳根','渡口','石龛'],['石龛','柳根','渡口'],['渡口','石龛','柳根']];
 const riddles={柳根:'细叶垂水，盘根抱石',石龛:'青石三尺，藏灯避雨',渡口:'旧绳系舟，木桩留痕'};
-function arts(){const h=extra(),path=trails[h.finds%3];return row('月下垂钓 · 银鳞鱼 '+h.fish,fish?'盯住浮标，见到「咬钩」再收线。':'抛竿后等鱼咬钩。银鳞鱼可卖给鱼贩，也能交委托。',fish?hb('浮标轻晃…','reel'):hb('抛竿','cast')+(h.fish?hb('卖鱼 · 5 灵石','sellfish'):''))+row('听石辨矿','岩面有三道纹路。敲'+['带银点的细脉','渗青光的裂纹','回声清亮的石层'][h.seam%3]+'可得两份矿砂。', ['银点','青纹','清音'].map((n,i)=>hb(n,'dig:'+i)).join(''))+row('残图寻宝 · 第 '+(h.trail%3+1)+' 站','残图上写着「'+riddles[path[h.trail%3]]+'」。找对三处藏印可开宝匣，得矿砂、药草和灵石。',marks.map(n=>hb(n,'trail:'+n)).join(''))+'<p role="status">'+escapeText(clue)+'</p>'}
+function arts(){
+ const h=extra();
+ if(page==='mine'){
+  const clueText=['带银点的细脉','渗青光的裂纹','回声清亮的石层'][h.seam%3];
+  return '<div class="resource-clue"><h2>听石辨矿</h2><p>找出'+clueText+'，敲开可得两份矿砂。</p></div>'+
+   '<div class="resource-grid">'+[['银点矿脉','mine'],['青纹矿脉','seal'],['清音矿脉','ridge']].map(([label,icon],i)=>activityTile(label,'dig:'+i,icon)).join('')+'</div>';
+ }
+ if(page==='marks'){
+  const path=trails[h.finds%trails.length];
+  return '<div class="treasure-map"><div class="journey-track" aria-label="寻宝进度">'+[0,1,2].map(i=>'<span'+(i===h.trail?' aria-current="step"':i<h.trail?' class="done"':'')+'>'+(i+1)+'</span>').join('')+
+   '</div><h2>第 '+(h.trail+1)+' 站</h2><blockquote>「'+riddles[path[h.trail]]+'」</blockquote></div>'+
+   '<div class="resource-grid">'+marks.map((label,i)=>activityTile('查探'+label,'trail:'+label,['fields','ruins','wharf'][i])).join('')+'</div>';
+ }
+ if(page==='fishmonger'){
+  const stock=fishSpecies.filter(fish=>fishCount(s,fish.id));
+  if(!stock.length)return row('鱼贩','鱼篓现在是空的。',hb('前往钓台','fish'));
+  return '<ul class="fish-sales">'+stock.map(fish=>'<li>'+fishIcon(fish)+'<div><strong>'+fish.name+' ×'+fishCount(s,fish.id)+'</strong><span style="color:'+fishGrades[fish.grade].color+'">'+fishGrades[fish.grade].name+'</span></div>'+hb('卖一尾 · '+fish.price+' 灵石','sellfish:'+fish.id)+'</li>').join('')+'</ul>';
+ }
+ const total=fishSpecies.reduce((sum,fish)=>sum+fishCount(s,fish.id),0);
+ return '<div class="fishing-landing"><div><h2>碧溪钓台</h2><p>鱼篓 '+total+' 尾 · 近岸、急流、深潭各有鱼群</p></div>'+
+  activityTile('前往钓台','fish','wharf')+activityTile('翻开图鉴','fishbook','journal')+'</div>';
+}
 const ruinSteps=[
  ['封门石','门上刻着「日没则开」。旁侧三道石符，分别绘着朝阳、残阳和星斗。',['朝阳','残阳','星斗'],1],
  ['听风廊','左廊有铃声，右廊有水声。沈砚在信末写着「闻水而行」。',['循铃','循水'],1],
@@ -98,31 +254,138 @@ function ruinsPage(){
  const [title,desc,opts]=ruinSteps[s.ruins-1];
  return row('沉星古墟 · '+title,desc,opts.map((label,i)=>hb(label,'ruin:'+i)).join(''))
 }
+function combatActivity(){
+ const tower=page==='tower';
+ const locked=page==='arena'&&!s.sect;
+ const foe=page==='arena'?'试剑':tower?'塔灵':'石猿';
+ const art=page==='arena'?'duelist':tower?'foe-spirit':'foe-ape';
+ const title=tower?'镇妖塔 · 第 '+(s.tower+1)+' 层':foe;
+ const trial='<div class="trial-image" style="background-image:url(art/'+art+'.webp)" aria-hidden="true"></div>';
+ if(locked)return '<div class="trial-card">'+trial+'<div><h2>论剑台</h2><p>选定宗门去向后，即可来此切磋。</p>'+hb('前往宗门','nav:宗门')+'</div></div>';
+ const preview=forecast(foe);
+ const stats='<dl class="trial-stats">'+[['敌方气血',preview.hp],['预计回合',preview.rounds],['预计承伤',preview.intake]].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
+ const entry=action(page==='arena'?'赴约切磋':tower?'进入镇妖塔':'挑战石猿',page==='arena'?'duel':tower?'tower':'ape',true);
+ const wardPreview=tower&&s.ward?forecast(foe,s.tower,true):null;
+ const preparation=tower?'<p>塔灵每三回合发动重击。护脉丹可抵挡本场第一次实际承受的重击，减伤至多 12。'+
+  (wardPreview?' 用丹预计承伤 '+wardPreview.intake+'。':'')+'</p><div class="actions">'+
+  (wardPreview?action('用护脉丹入塔 · '+s.ward+' 枚','towerward'):'')+
+  hb('去炼护脉丹','nav:丹器')+hb('去辨矿','nav:百艺:mine')+hb('去淬炼兵器','nav:丹器:forge')+'</div>':'';
+ const merit=tower&&towerCharmAvailable()?row('塔中机缘',s.towerCharm?
+  '已选「'+towerCharms[s.towerCharm].name+'」。'+towerCharms[s.towerCharm].detail+'只在当前层生效。':
+  '任选一种助力，本层有效。选定后可直接入塔。'+Object.values(towerCharms).map(charm=>' '+charm.name+'：'+charm.detail).join(''),
+  s.towerCharm?'':Object.entries(towerCharms).map(([id,charm])=>hb('选'+charm.name,'charm:'+id)).join('')):'';
+ return '<div class="trial-card">'+trial+'<div><h2>'+title+'</h2>'+stats+'<p>'+
+  (preview.win?'按推荐打法有望获胜。':'按推荐打法风险较高，可先淬器或参悟。')+'</p>'+entry+'</div></div>'+preparation+merit;
+}
+function storyActivity(){
+ if(page==='shop')return pharmacy();
+ if(page==='fox')return '<div class="fox-card">'+entranceIcon('fox')+'<div><h2>寒潭灵狐</h2><label>亲密 '+s.foxBond+'/5 <progress max="5" value="'+s.foxBond+'"></progress></label><p>亲密达到 2 可设为援护，每场减轻一次重击。</p>'+
+  '<div class="actions">'+hb('喂两株药草','feed')+hb(s.foxGuard?'切换为随行':'切换为援护','foxguard')+'</div></div></div>';
+ return people()+(s.level===9?'<article class="story-letter">'+entranceIcon('letter')+'<h2>卷末来信 · 沉星古墟</h2><p>沈砚说，古墟的封印松了。</p>'+hb('前往沉星古墟','ruins')+'</article>':'');
+}
 function showHub(){
+ const pages=availableActivities(mode);
+ if(!pages.some(([key])=>key===page))page=pages[0][0];
  let html='';
  if(!s.school)html=setup();
- else if(s.battle){mode='斗法';html=battleView()}
  else switch(mode){
- case '委托':html=jobPage();break;
- case '探山':html=mountain()+(s.level===9&&!s.trek?ruinsPage():'');break;
- case '斗法':html=row('青石岭 · 石猿','留意第三回合的重击，护身或用神通化解。',action('挑战石猿','ape'))+row('镇妖塔 · 第 '+(s.tower+1)+' 层','战力 '+rating()+' / '+towerGate()+'。提升武器和心法可挑战更高层。',action('进入镇妖塔','tower'))+(s.sect?row('论剑台','与同门或散修切磋。',action('赴约','duel')):'');break;
- case '百艺':html=arts();break;
- case '丹器':html=row('丹炉','药草 '+Math.floor(s.grass)+' · 月露草 '+s.moon+'。回春散消耗两株药草，筑基丹需要三株药草和一株月露草。',action('炼回春散','tonic')+action('炼筑基丹','brew'))+row('兵器 · '+s.weapon+' 阶','淬炼需 2 矿砂和 '+forgePrice()+' 灵石，提升每招伤害。',action('淬炼兵器','forge'));break;
- case '故人':html=(s.level===9?row('卷末来信 · 沉星古墟','沈砚说，古墟的封印松了。你的卷一角色可以继续闯塔、养灵狐，也可从行囊导出存档留待下一卷。',hb('前往沉星古墟','nav:探山')):'')+people()+ (s.pet?row('寒潭灵狐 · 亲密 '+s.foxBond+'/5','喂食后亲密提升，增加伤害。亲密达到 2 可设为援护，每场减轻一次重击。',hb('喂两株药草','feed')+hb(s.foxGuard?'切换为随行':'切换为援护','foxguard')):'');break;
- case '宗门':html=sect();break;
- default:html=home().replace('<div id="live"></div>','<p>修为 '+Math.floor(s.qi)+' / '+requirement()+'</p>')+row('剑意参悟','消耗 12 剑意提升一阶心法。现有 '+Math.floor(s.intent)+' 剑意。',hb('消耗剑意参悟','intent'))+hb('回洞府吐纳','dais');
+  case '委托':html=jobPage();break;
+  case '探山':html=page==='ruins'?ruinsPage():mountain(page);break;
+  case '斗法':html=combatActivity();break;
+  case '百艺':html=arts();break;
+  case '丹器':html=craftActivity(page,craftTask);break;
+  case '故人':html=storyActivity();break;
+  case '宗门':html=page==='journal'?chronicle():sect();break;
+  case '修行':html=cultivationActivity(page);break;
  }
- rooms.enter(mode);scene.classList.add('insideRoom');drawer.querySelector('h2').textContent=s.school?mode:'入世 · 选择角色';body.innerHTML=html;hud()
+ const focused=body?.contains(document.activeElement)?document.activeElement:null;
+ const focusId=focused?.dataset.hub||focused?.dataset.act;
+ body=screens[mode];
+ for(const screen of Object.values(screens)){
+  screen.hidden=screen!==body;
+  if(screen.hidden&&screen.hasChildNodes())screen.replaceChildren();
+ }
+ activityNav.hidden=!s.school;
+ activityNav.innerHTML=pages.map(([key,label])=>
+  '<button type="button" data-page="'+key+'"'+(key===page?' aria-current="page"':'')+'>'+
+  entranceIcon(key)+'<span>'+label+'</span></button>').join('');
+ body.dataset.page=page;
+ body.innerHTML=html;
+ feedback.textContent=clue;
+ feedback.hidden=!clue;
+ rooms.enter(mode,page);
+ scene.classList.add('insideRoom');
+ hud();
+ if(focusId){
+  const buttons=[...body.querySelectorAll('button')];
+  (buttons.find(button=>(button.dataset.hub||button.dataset.act)===focusId)||buttons[0])?.focus({preventScroll:true});
+ }
 }
-function handleHub(id){const [op,v]=id.split(':'),h=extra(),j=jobs.find(j=>j.id===h.job);
+activityNav.onclick=event=>{
+ const button=event.target.closest('[data-page]');
+ if(!button)return;
+ selectActivity(button.dataset.page);
+ activityNav.querySelector('[aria-current="page"]')?.focus({preventScroll:true});
+};
+function handleHub(id){const [op,v,target]=id.split(':'),h=extra(),j=bountyById.get(h.job);
+ const before=fxState(),found=h.finds;
+ clue='';
  switch(op){
- case 'nav':launch(v);return;
- case 'accept':if(!j&&jobs.some(e=>e.id===v)){h.job=v;h.base=v==='hunt'?s.wins:h.finds}break;
- case 'drop':h.job='';break;
- case 'claim':if(j&&j.need()){j.pay();h.done++;h.job='';s.coin+=j.reward;s.qi+=j.reward;record(j.name+'已交差，灵石与修为各 +'+j.reward)}break;
- case 'cast':fish={start:Date.now()+900+Math.random()*1500};clue='水面泛起一圈涟漪。';break;
- case 'reel':if(fish){const elapsed=Date.now()-fish.start;fish=null;if(elapsed>=0&&elapsed<=2200){h.fish++;s.qi+=3;clue='钓到一条银鳞鱼，修为 +3。'}else clue=elapsed<0?'提早了，鱼受惊游走。':'鱼已脱钩，再抛一竿。'}break;
- case 'sellfish':if(h.fish){h.fish--;s.coin+=5;clue='鱼贩付了 5 灵石。'}break;
+ case 'nav':launch(v,target);return;
+ case 'charm':
+  if(page==='tower'&&towerCharmAvailable()&&!s.towerCharm&&Object.hasOwn(towerCharms,v)){
+   s.towerCharm=v;clue='已选择 '+towerCharms[v].name+'，当前层有效。';
+  }
+  break;
+ case 'wardtrade':
+  if(bountyCredit()<1){clue='还没有可用功绩。完成任一悬赏后可兑换。';break}
+  h.redeemed=(h.redeemed||0)+1;
+  changeFishCount(s,'eel',1);
+  clue='花费 1 点委托功绩，换得一尾紫纹鳗。';
+  break;
+ case 'page':selectActivity(v);return;
+ case 'ruins':launch('探山','ruins');return;
+ case 'fishbook':openFishBook();return;
+ case 'craft':{
+  const recipe=craftRecipes[v];
+  if(!recipe||!canCraft(recipe)){clue='材料不足。先备齐丹方或锻器所需的材料。';showHub();SceneEvents.play('blocked',mode);return}
+  craftTask={id:v,step:0};showHub();return
+ }
+ case 'craftstep':{
+  if(!craftTask)return;
+  const recipe=craftRecipes[craftTask.id];
+  const [,message,cue]=recipe.steps[craftTask.step];
+  if(craftTask.step===recipe.steps.length-1){
+   craftTask=null;
+   commit(cue);
+   clue=$('notice').textContent;
+   showHub();return
+  }
+  craftTask.step++;
+  clue=message;showHub();SceneEvents.play(cue,mode);SFX[cue==='strike'?'hit':'skill']();return
+ }
+ case 'craftcancel':craftTask=null;showHub();return;
+ case 'jobTravel':if(j)launch(j.mode,j.page);return;
+ case 'accept':{
+  const board=dailyBoard(), selected=bountyById.get(v);
+  if(j||!selected||!board.offers.includes(v)||board.taken.includes(v)||board.taken.length>=dailyBountyLimit){
+   clue='这张悬赏当前不可领取。';showHub();return;
+  }
+  board.taken.push(v);
+  h.job=v;h.base=bountyMetric(selected,s);page='jobs';clue='委托已接下。';
+  break;
+ }
+ case 'drop':if(j){h.job='';clue='已放弃委托，仍计入今日领取次数。'}break;
+ case 'claim':if(j&&turnInBounty(j,s)){
+  clue='交差成功 · 灵石与修为各 +'+j.reward+' · 委托功绩 +1';
+  SFX.coin();record(j.name+'已交差，灵石与修为各 +'+j.reward);
+ }break;
+ case 'fish':if(mode==='百艺'&&s.school)startFishing();return;
+ case 'sellfish':{
+  const fish=fishSpecies.find(entry=>entry.id===v);
+  if(fish&&fishCount(s,v)){changeFishCount(s,v,-1);s.coin+=fish.price;clue='售出 '+fish.name+'，得 '+fish.price+' 灵石。'}
+  break
+ }
  case 'dig':if(+v===h.seam%3){s.ore+=2;h.seam++;clue='沿着矿脉敲下两块矿砂。'}else clue='这一处是空石，再细看纹路。';break;
  case 'trail':if(v===trails[h.finds%3][h.trail%3]){h.trail++;clue='找到了藏印，再看下一句。';if(h.trail===3){h.trail=0;h.finds++;s.ore+=2;s.grass+=3;s.coin+=6;clue='宝匣开启！得 6 灵石、2 矿砂、3 药草。'}}else clue='这里没有藏印，试试另一个地方。';break;
  case 'intent':if(spend({intent:12})){s.mind++;record('凝剑意参悟，心法提升一阶。')}break;
@@ -137,59 +400,161 @@ function handleHub(id){const [op,v]=id.split(':'),h=extra(),j=jobs.find(j=>j.id=
   else note('机关已解，沿石阶继续。');
   break
  }
- case 'dais':showHome();return
  }
- save();showHub()
+ save();showHub();
+ if(op==='dig'){
+  const foundOre=fxState()!==before;
+  SceneEvents.play(foundOre?'dig':'empty',mode);
+  SFX[foundOre?'hit':'deny']();
+ }
+ else if(fxState()!==before)SceneEvents.play(op==='trail'&&h.finds>found?'treasure':op==='ruin'&&s.ruins===4?'ruinDone':op,mode);
+ else if(op==='ruin'||op==='trail')SceneEvents.play('wrong',mode);
+ else if(['feed','foxguard','intent'].includes(op))SceneEvents.play('blocked',mode);
 }
-body.onclick=e=>{let b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.dataset.hub)return handleHub(b.dataset.hub);if(b.dataset.act){const op=b.dataset.act;const wasBattle=!!s.battle;commit(op);if(op==='people')mode='故人';if(s.battle){nextTurn=0;showArena();return}if(wasBattle&&!s.battle&&s.trek)mode='探山';showHub()}};
-$('bag').addEventListener('close',()=>{if(s.battle)showArena();else if(!arena.hidden)showHome();else if(!drawer.hidden)showHub();else {hud();refreshCultivation()}});
-setInterval(()=>{if(scene.hidden||document.hidden)return;hud();scene.classList.toggle('lineCast',!!fish);if(!fish)scene.classList.remove('bite');if(fish){const age=Date.now()-fish.start;scene.classList.toggle('bite',age>=0);if(age>2200){fish=null;clue='鱼脱钩了，可以再抛一竿。';showHub()}else if(age>=0){const b=body.querySelector('[data-hub="reel"]');if(b)b.textContent='咬钩！收线'}}},160);
-$('leaveBridge').textContent='行囊存档';$('leaveBridge').onclick=()=>$('archive').click();
-scene.addEventListener('click',e=>{if(!drawer.hidden&&world.contains(e.target))hideDrawer()},true);
+activityView.onclick=e=>{
+ const b=e.target.closest('button');if(!b||!body?.contains(b))return;
+ e.stopPropagation();
+ if(b.dataset.hub){handleHub(b.dataset.hub);return}
+ const op=b.dataset.act;
+ if(!op)return;
+ if(op==='people'){launch('故人','story');return}
+ const previous=$('notice').textContent;
+ commit(op);
+ if(s.battle){nextTurn=0;showArena();return}
+ if(op==='rise'&&breakthroughBlocker()){openBreakthroughGuide();return}
+ clue=op==='rise'||$('notice').textContent!==previous?$('notice').textContent:'';
+ showHub();
+};
+const breakthroughDialog=$('breakthroughDialog'), breakthroughSteps=$('breakthroughSteps');
+let guideMarkup='';
+function renderBreakthroughGuide(){
+ const checks=breakthroughChecks();
+ const title=s.level===9?'筑基初成 · 第一卷已完成':s.school?'下一境界 · '+titles[s.level+1]:'入世准备';
+ setText($('breakthroughTarget'),title+(checks.length&&checks.every(check=>check.met)?' · 条件齐全，返回即可突破。':''));
+ const html=checks.map((check,index)=>{
+  const [,,label]=check.target;
+  return '<li><strong>'+ (check.met?'已满足 · ':'待完成 · ')+check.label+'</strong><p>'+check.detail+'</p>'+
+   (check.met?'':'<button type="button" data-check="'+index+'">'+label+'</button>')+'</li>';
+ }).join('');
+ // Update progress while the guide is open without removing keyboard focus from its shortcut.
+ if(guideMarkup!==html){
+  guideMarkup=html;
+  const focused=document.activeElement?.dataset.check;
+  breakthroughSteps.innerHTML=html;
+  if(focused!==undefined)breakthroughSteps.querySelector('[data-check="'+focused+'"]')?.focus({preventScroll:true});
+ }
+}
+function openBreakthroughGuide(){
+ accrue();
+ renderBreakthroughGuide();
+ if(!breakthroughDialog.open)breakthroughDialog.showModal();
+}
+breakthroughSteps.onclick=event=>{
+ const shortcut=event.target.closest('[data-check]');
+ if(!shortcut)return;
+ const check=breakthroughChecks()[Number(shortcut.dataset.check)];
+ if(!check)return;
+ const [destination,subpage]=check.target;
+ breakthroughDialog.close();
+ launch(destination,subpage);
+ activityNav.querySelector('[aria-current="page"]')?.focus({preventScroll:true});
+};
+$('saveDialog').addEventListener('close',()=>{
+ if($('saveDialog').returnValue!=='imported')return;
+ nextTurn=0;
+ if(s.battle)showArena();else showHome();
+});
+setInterval(()=>{
+ if(scene.hidden||document.hidden)return;
+ hud();
+ if(breakthroughDialog.open)renderBreakthroughGuide();
+ if(!activityView.hidden&&mode==='委托'&&s.school&&extra().bountyBoard?.day<bountyDay())showHub();
+ const qi=$('roomQi');
+ if(qi){
+  if(qi.value!==Math.min(qi.max,s.qi))qi.value=s.qi;
+  setText($('roomQiValue'),Math.floor(s.qi)+' / '+requirement());
+  setText($('roomRiseHint'),breakthroughBlocker());
+ }
+},300);
 
 const cultivation=document.createElement('section');
 cultivation.id='cultivation';
 cultivation.hidden=true;
-cultivation.innerHTML='<div class="cult-heading"><small>青云问道</small><h1>松风洞府</h1><p id="cultRealm"></p></div><button id="cultBag">行囊</button><button id="cultBridge">游青石桥</button><div class="cult-avatar"><div class="aura"></div><img src="art/lotus.webp" alt="盘坐修炼中的道友"><span class="orbit"></span></div><div class="cult-controls"><div class="cult-meter"><span id="cultQi"></span><progress id="cultProgress" max="1"></progress></div><div><button id="cultSit">引气吐纳</button><button id="cultRise">突破境界</button></div><button id="cultGoal"></button></div>';
+cultivation.innerHTML='<div class="cult-heading"><small>青云问道</small><h1>松风洞府</h1><p id="cultRealm"></p></div><button id="cultBridge">游青石桥</button><div class="cult-avatar"><div class="aura"></div><img src="art/lotus.webp" alt="盘坐修炼中的道友"><span class="orbit"></span></div><div class="cult-controls"><div class="cult-meter"><span id="cultQi"></span><progress id="cultProgress" max="1" aria-label="突破修为进度"></progress></div><div class="cult-actions"><button id="cultSit">引气吐纳</button><button id="cultRise" aria-describedby="cultRiseHint">突破境界</button></div><p id="cultRiseHint" class="rise-hint"></p><button id="cultGoal"></button></div>';
 scene.append(cultivation);
 const arena=document.createElement('section');
 arena.id='animatedBattle';
 arena.hidden=true;
-arena.innerHTML='<div class="arenaTop"><small>云州 · 斗法</small><h1 id="foeName"></h1><p id="arenaWarn"></p></div><div class="fighters"><div class="fighter player"><div class="hpLabel"><strong id="heroName"></strong><span id="heroNumbers"></span><progress id="heroHP"></progress></div><img src="art/duelist.webp" alt="我方修士"><b id="heroLoss"></b></div><div class="fighter opponent"><div class="hpLabel"><strong id="opponentName"></strong><span id="foeNumbers"></span><progress id="foeHP"></progress></div><img id="foeArt" src="art/guardian.webp" alt=""><b id="foeLoss"></b></div><div class="slash"></div></div><div class="arenaControls"><p id="arenaLog" role="status"></p><div class="arenaMoves"><button data-move="hit">普攻</button><button data-move="skill">神通</button><button data-move="guard">护身</button><button data-move="heal">回春散</button><button id="autoBattle">自动 · 关</button><button id="arenaLeave">撤离</button></div></div>';
+arena.innerHTML='<div class="arenaTop"><small>云州 · 斗法</small><h1 id="foeName"></h1><p id="arenaWarn"></p><p id="foeIntent" class="foeIntent"></p></div><div class="fighters"><div class="fighter player"><div class="hpLabel"><strong id="heroName"></strong><span id="heroNumbers"></span><progress id="heroHP"></progress></div><img src="art/duelist.webp" alt="我方修士"><b id="heroLoss"></b></div><div class="fighter opponent"><div class="hpLabel"><strong id="opponentName"></strong><span id="foeNumbers"></span><progress id="foeHP"></progress></div><img id="foeArt" src="art/guardian.webp" alt=""><b id="foeLoss"></b></div><div class="slash"></div></div><div class="arenaControls"><p id="arenaLog" role="status"></p><div class="arenaMoves"><button data-move="hit">普攻</button><button data-move="skill">神通</button><button data-move="guard">护身</button><button data-move="heal">回春散</button><button id="autoBattle">自动 · 关</button><button id="arenaLeave">撤离</button></div></div>';
 scene.append(arena);
+['art/foe-wolf.webp','art/foe-ape.webp','art/foe-spirit.webp'].forEach(u=>{const i=new Image();i.src=u});
 let automatic=false,nextTurn=0,finishTimer=0;
 function refreshCultivation(){
  if(cultivation.hidden)return;
- $('cultRealm').textContent=s.school?(s.level?titles[s.level]:'炼气一层')+' · '+s.school:'初入仙途';
- $('cultQi').textContent=s.school?'修为 '+Math.floor(s.qi)+' / '+qiCap()+' · 剑意 '+Math.floor(s.intent)+(s.injured?' · 受伤':''):'选择出身与初修方向';
- $('cultProgress').value=s.school?Math.min(1,s.qi/qiCap()):0;
- $('cultRise').disabled=!s.school||s.level===9||s.qi<requirement();
- $('cultSit').textContent=s.school?'引气吐纳':'踏上仙途';
- const [dest,label]=hint();$('cultGoal').textContent=label;$('cultGoal').onclick=()=>launch(dest)
+ setText($('cultRealm'),s.school?(s.level?titles[s.level]:'炼气一层')+' · '+s.school:'初入仙途');
+ setText($('cultQi'),s.school?'修为 '+Math.min(Math.floor(s.qi),requirement())+'/'+requirement()+(s.injured?' · 带伤':'')+' · 剑意 '+Math.floor(s.intent):'选择出身与初修方向');
+ const progress=$('cultProgress'), value=s.school?Math.min(1,s.qi/requirement()):0;
+ if(progress.value!==value)progress.value=value;
+ setText($('cultRiseHint'),breakthroughBlocker());
+ setText($('cultSit'),s.school?'引气吐纳':'踏上仙途');
+ const [dest,label,subpage]=hint();setText($('cultGoal'),label);$('cultGoal').onclick=()=>launch(dest,subpage)
 }
 function showHome(){
- clearTimeout(finishTimer);automatic=false;arena.hidden=true;rooms.exit();scene.classList.remove('insideRoom');hideDrawer();dismiss();cultivation.hidden=false;refreshCultivation()
+ fishing.close();
+ SceneEvents.clear();
+ clearTimeout(finishTimer);automatic=false;arena.hidden=true;rooms.exit();scene.classList.remove('insideRoom');closeActivities();dismiss();cultivation.hidden=false;refreshCultivation()
 }
 function animateClass(element,name){
  element.classList.remove(name);void element.offsetWidth;element.classList.add(name)
 }
-$('cultBag').onclick=()=>$('archive').click();
-$('cultBridge').onclick=()=>{cultivation.hidden=true};
+function floatAt(side,text,n){
+ if(!n||!text)return;const box=arena.querySelector('.fighter.'+side);if(!box)return;
+ const el=document.createElement('i');el.className='floater'+(side==='player'?' heal':'');
+ el.textContent=text;el.style.setProperty('--dx',(Math.random()*46-23)+'px');
+ box.append(el);setTimeout(()=>el.remove(),1000)
+}
+$('cultBridge').onclick=()=>{cultivation.hidden=true;startBridge()};
 $('cultSit').onclick=()=>{
  if(!s.school){launch('修行');return}
- commit('sit');refreshCultivation();animateClass(cultivation,'channeling')
+ SFX.ui();commit('sit');refreshCultivation();animateClass(cultivation,'channeling')
 };
-$('cultRise').onclick=()=>{const before=s.level;commit('rise');refreshCultivation();if(s.level>before)animateClass(cultivation,'ascend')};
+$('cultRise').onclick=()=>{const before=s.level;commit('rise');refreshCultivation();if(s.level>before){animateClass(cultivation,'ascend');SFX.rise();SFX.buzz(24)}else {SFX.deny();openBreakthroughGuide()}};
+let battleReturn;
+function battleOrigin(battle){
+ if(battle.returnTo&&activityTabs[battle.returnTo.mode]?.some(([key])=>key===battle.returnTo.page))return battle.returnTo;
+ // Older saves did not record where the encounter started.
+ const [mode,page]={
+  山狼:['探山','trail'],试剑:['宗门','gate'],塔灵:['斗法','tower'],石猿:['斗法','ape']
+ }[battle.name];
+ return {mode,page,scroll:0};
+}
+function returnFromBattle(){
+ if(arena.hidden||s.battle)return;
+ const dialog=document.querySelector('.field-dialog[open]');
+ if(dialog){dialog.addEventListener('close',returnFromBattle,{once:true});return}
+ restoreActivity(battleReturn);
+ const button=body.querySelector('[data-act="duel"],[data-act="wolf"],[data-act="harvest"],[data-act="ape"],[data-act="tower"]');
+ if(button)button.focus({preventScroll:true});
+ else activityNav.querySelector('[aria-current="page"]')?.focus({preventScroll:true});
+}
 function showArena(){
- clearTimeout(finishTimer);rooms.exit();drawer.hidden=true;cultivation.hidden=true;arena.hidden=false;scene.classList.remove('insideRoom');
  const b=s.battle;if(!b)return;
- $('foeName').textContent=b.name;$('foeArt').alt=b.name;$('foeArt').src=b.name==='试剑'?'art/duelist.webp':'art/guardian.webp';
+ battleReturn=battleOrigin(b);
+ fishing.close();
+ clearTimeout(finishTimer);rooms.exit();closeActivities();cultivation.hidden=true;arena.hidden=false;scene.classList.remove('insideRoom');
+ const foeArt={山狼:'art/foe-wolf.webp',石猿:'art/foe-ape.webp',塔灵:'art/foe-spirit.webp',试剑:'art/duelist.webp'}[b.name]||'art/guardian.webp';
+ $('foeName').textContent=b.name;$('foeArt').alt=b.name;$('foeArt').src=foeArt;
+ arena.classList.toggle('enter',b.turn===0);
+ $('arenaLeave').textContent='撤离';
  $('heroHP').max=hpMax();$('heroHP').value=b.hp;
  $('heroName').textContent='你 · '+s.school;$('opponentName').textContent=b.name;
  $('heroNumbers').textContent=b.hp+' / '+hpMax();$('foeNumbers').textContent=b.enemy+' / '+b.max;
  $('heroHP').setAttribute('aria-label','己方气血 '+b.hp);
  $('foeHP').max=b.max;$('foeHP').value=b.enemy;$('foeHP').setAttribute('aria-label','敌方气血 '+b.enemy);
- $('arenaWarn').textContent=battleHint(b.turn);
+ $('arenaWarn').textContent='第 '+(b.turn+1)+' 回合'+(b.ward?' · 护脉丹生效中':'')+(b.charm?' · '+towerCharms[b.charm].name:'');
+ const heavyNow=battleHeavy(b.turn);
+ $('foeIntent').textContent=battleAdvice(b);
+ $('foeIntent').classList.toggle('heavy',heavyNow);
  $('arenaLog').textContent=b.log;
  arena.querySelector('[data-move="skill"]').textContent=schools[s.school]||'神通';
  arena.querySelector('[data-move="skill"]').disabled=!b.charge;
@@ -209,29 +574,41 @@ function playRound(move){
  else{
   automatic=false;$('autoBattle').textContent='自动 · 关';
   $('arenaWarn').textContent=s.wins>wins?'胜负已定':'斗法结束';$('arenaLog').textContent=s.journal[0]||'斗法结束';
-  if(s.wins>wins){$('foeHP').value=0;$('foeNumbers').textContent='0 / '+before.max}else{$('heroHP').value=0;$('heroNumbers').textContent='0 / '+hpMax()}
-  finishTimer=setTimeout(()=>launch(s.trek?'探山':'斗法'),1900)
+  $('foeIntent').textContent='';
+  if(s.wins>wins){$('foeHP').value=0;$('foeNumbers').textContent='0 / '+before.max;SFX.win()}else{$('heroHP').value=0;$('heroNumbers').textContent='0 / '+hpMax();SFX.lose();SFX.buzz([18,60,18])}
+  $('arenaLeave').textContent='返回';
+  finishTimer=setTimeout(returnFromBattle,1900)
  }
+ if(move==='guard')SFX.guard();else if(move==='heal')SFX.heal();else if(move==='hit')SFX.hit();else if(move==='skill')SFX.skill();
  if(move==='hit'||move==='skill')animateClass(arena,'striking');
  if(move==='guard')animateClass(arena,'warding');
  if(move==='heal')animateClass(arena,'healing');
- $('foeLoss').textContent=dmg?'−'+dmg:'';$('heroLoss').textContent=loss?'−'+loss:'';
+ if(loss){SFX.hurt();SFX.buzz(16);animateClass(arena,'shaking')}
+ SceneEvents.play(s.battle?move:s.wins>wins?'win':'lose','',{center:true,impact:move==='guard'||move==='heal'||!s.battle&&s.wins===wins?'left':'right',short:!!s.battle});
+ floatAt('opponent',dmg?'−'+dmg:'',dmg);floatAt('player',loss?'−'+loss:'',loss);
 };
 arena.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>playRound(b.dataset.move));
 $('autoBattle').onclick=()=>{if(!s.battle)return;automatic=!automatic;showArena()};
-$('arenaLeave').onclick=()=>{if(!s.battle){launch(s.trek?'探山':'斗法');return}commit('flee');launch(s.trek?'探山':'斗法')};
+$('arenaLeave').onclick=()=>{
+ if(s.battle)commit('flee');
+ returnFromBattle();
+};
 setInterval(()=>{
  refreshCultivation();
- if(!arena.hidden&&!document.hidden&&automatic&&s.battle&&performance.now()>=nextTurn){
-  const b=s.battle,heavy=battleHeavy(b.turn);
-  playRound(heavy&&!(b.charge&&s.school!=='剑修')&&b.enemy>attackPower()?'guard':b.hp<=hpMax()*.38&&s.tonic&&(b.healAt||0)<=b.turn&&!heavy?'heal':b.charge?'skill':'hit')
+ if(!arena.hidden&&!document.hidden&&!document.querySelector('.field-dialog[open]')&&automatic&&s.battle&&performance.now()>=nextTurn){
+  playRound(recommendedMove(s.battle,s.tonic));
  }
 },300);
 
 $('resetScroll').onclick=()=>{
  if(!confirm('重开卷一将覆盖本浏览器的当前进度。已导出的存档仍可导入。继续？'))return;
  if(!confirm('确认清除当前卷一角色，从初入仙途开始？'))return;
- s=initial();tab='洞府';save();$('bag').close();showHome();note('卷一已重开。')
+ s=initial();tab='洞府';save();$('saveDialog').close();showHome();note('卷一已重开。')
 };
-hud();window.addEventListener('resize',()=>{if(!scene.hidden)size()});document.addEventListener('visibilitychange',()=>{if(document.hidden)held=0});open();if(s.battle)showArena();else showHome()
+const sfxBtn=$('sfxToggle');
+if(sfxBtn){
+ const sync=()=>{sfxBtn.textContent='音效 · '+(SFX.on?'开':'关');sfxBtn.setAttribute('aria-pressed',String(SFX.on))};
+ sync();sfxBtn.onclick=()=>{SFX.toggle();sync()}
+}
+hud();window.addEventListener('resize',()=>{if(!scene.hidden)size()});document.addEventListener('visibilitychange',()=>{if(document.hidden)held=0;else startBridge()});open();if(s.battle)showArena();else showHome()
 })();

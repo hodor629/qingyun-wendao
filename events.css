@@ -1,0 +1,8 @@
+.eventLayer{position:absolute;width:0;height:0;z-index:16;pointer-events:none;isolation:isolate}
+.eventLayer canvas{position:absolute;width:224px;height:224px;left:-112px;top:-112px;pointer-events:none}
+.eventLayer span{position:absolute;top:29px;left:0;transform:translateX(-50%);white-space:nowrap;color:#fff0cc;background:#172b24e6;border:1px solid #b89861;border-radius:12px;padding:3px 9px;font:700 13px Qingyun Song,serif;letter-spacing:.08em}
+.roomPins .objectPin{border-radius:50%;width:38px;height:38px;padding:0;background:#19382fb0;box-shadow:0 0 19px #e8ce8888}
+.roomPins .objectPin span{position:absolute;top:39px;left:50%;transform:translateX(-50%);font-size:12px;background:#152b27e8;border-radius:12px;padding:2px 7px}
+.roomPins .objectPin:before{margin:0}
+#rooms[data-sys="百艺"] .objectPin:first-child{transform:translate(-105%,-125%)}
+@media(prefers-reduced-motion:reduce){.eventLayer canvas{display:none}}

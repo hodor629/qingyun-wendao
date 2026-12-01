@@ -1,0 +1,73 @@
+/* 一境一景 · 场景层
+   把"一张贴图 + 底部抽屉"改成：每境一套取景 + 景深 + 可动主体 + 专属粒子 + 开镜入场
+   八个系统入口收进底部一条 dock，界面变成浮在场景上的独立面板 */
+
+/* ── 1. 场景层：取景后的原画 / 浮雕 / 主体 / 雾 / 光 / 粒子 ── */
+#rooms{position:absolute;inset:0;z-index:4;background:#08181a;overflow:hidden}
+.scStage{position:absolute;inset:0;overflow:hidden}
+.scBg{position:absolute;display:block;max-width:none;pointer-events:none;user-select:none}
+#rooms[data-loading] .scBg{opacity:.32}
+.scActors{position:absolute;inset:0;pointer-events:none}
+.weather{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.roomPins{position:absolute;inset:0;pointer-events:none}
+.scFog{position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(180deg,rgba(5,16,18,0) 40%,rgba(5,16,18,.36) 68%,rgba(3,11,13,.38) 100%)}
+.scLight{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+ background:radial-gradient(120% 70% at 50% 12%,rgba(var(--tint,168,255,224),.16),rgba(var(--tint,168,255,224),0) 58%);
+ animation:scLamp 7.5s ease-in-out infinite}
+@keyframes scLamp{0%,100%{opacity:.5}50%{opacity:1}}
+.roomPlate,.roomTraveler{display:none}
+
+/* ── 2. 可动主体 ── */
+.scAct{position:absolute;width:auto;pointer-events:none;will-change:transform;
+ filter:drop-shadow(0 14px 16px rgba(0,0,0,.6)) drop-shadow(0 0 20px rgba(var(--tint,168,255,224),.16))}
+.scAct.stand,.scAct.sit,.scAct.flame{transform:translate(-50%,-100%);transform-origin:50% 100%}
+.scAct.swords{transform:translate(-50%,-50%);transform-origin:50% 50%}
+.scAct.fore{transform:translate(-50%,-100%);filter:blur(6px) brightness(.52) saturate(.85);opacity:.62}
+.scAct.stand{animation:scBreathe 4.8s ease-in-out infinite}
+@keyframes scBreathe{0%,100%{transform:translate(-50%,-100%) scaleY(1) scaleX(1)}50%{transform:translate(-50%,-100%) scaleY(1.014) scaleX(.997)}}
+.scAct.sit{animation:scSit 6.4s ease-in-out infinite}
+@keyframes scSit{0%,100%{transform:translate(-50%,-100%) scaleY(1)}50%{transform:translate(-50%,-100%) scaleY(1.018)}}
+.scAct.sit:after{content:"";position:absolute;left:50%;top:6%;width:158%;height:64%;transform:translateX(-50%);
+ border-radius:50%;background:radial-gradient(closest-side,rgba(168,255,224,.24),rgba(168,255,224,0) 72%);
+ animation:scHalo 4.6s ease-in-out infinite;pointer-events:none}
+@keyframes scHalo{0%,100%{opacity:.3;transform:translateX(-50%) scale(.92)}50%{opacity:.85;transform:translateX(-50%) scale(1.06)}}
+.scAct.swords{animation:scHover 5.6s ease-in-out infinite}
+@keyframes scHover{0%,100%{transform:translate(-50%,-50%) rotate(-.8deg)}50%{transform:translate(-50%,-50%) translateY(-7px) rotate(.8deg)}}
+.scAct.flame{mix-blend-mode:screen;
+ animation:scFlame .42s steps(2,end) infinite alternate,scFlameGlow 3.4s ease-in-out infinite}
+@keyframes scFlame{0%{opacity:.7;transform:translate(-50%,-100%) scale(1,.95)}100%{opacity:1;transform:translate(-50%,-100%) scale(1.05,1.07)}}
+@keyframes scFlameGlow{0%,100%{filter:drop-shadow(0 0 14px rgba(255,180,110,.45))}50%{filter:drop-shadow(0 0 28px rgba(255,196,124,.85))}}
+
+/* ── 3. 开镜入场：从中下方一点绽开 ── */
+.roomName{filter:drop-shadow(0 3px 10px rgba(3,12,12,.85))}
+.roomName small{letter-spacing:.28em;opacity:.78;font-size:11px}
+
+/* ── 4. 底部 dock：八个系统都收在下方 ── */
+#hubDock{position:absolute;left:0;right:0;bottom:0;z-index:9;
+ display:grid;grid-template-columns:repeat(8,1fr);gap:2px;
+ padding:7px 4px calc(7px + env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,rgba(5,16,18,0),rgba(5,16,18,.74) 32%,rgba(3,10,12,.97));
+ border-top:1px solid rgba(198,168,106,.22)}
+#hubDock button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;
+ background:transparent;border:0;color:#dfece4;font-size:10.5px;letter-spacing:.06em;line-height:1.2}
+#hubDock i{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;font:15px/1 serif;
+ color:#d8c69a;border:1px solid rgba(198,168,106,.34);background:rgba(10,28,26,.7);
+ transition:transform .16s,box-shadow .16s,border-color .16s}
+#hubDock button:active i{transform:scale(.92)}
+#hubDock .picked{background:transparent;border-radius:0;color:#ffe9b6}
+#hubDock .picked i{color:#182a24;background:linear-gradient(180deg,#ead398,#bd9a58);border-color:#f0dcae;
+ box-shadow:0 0 14px rgba(220,186,120,.55)}
+
+/* ── 7. 减少动效 ── */
+@media(prefers-reduced-motion:reduce){
+ .scAct,.scAct.sit,.scAct.swords,.scAct.flame,.scLight{animation:none !important}
+ }
+
+/* ── 8. 场景标题：描金改成"奶白字 + 暗压影"，在亮底上也读得清 ── */
+.roomName{filter:none;isolation:isolate}
+.roomName:before{content:"";position:absolute;inset:-26px -60px -20px -34px;z-index:-1;
+ background:radial-gradient(60% 90% at 22% 45%,rgba(3,12,13,.62),rgba(3,12,13,0) 72%);pointer-events:none}
+.roomName h1{background:none !important;-webkit-text-fill-color:#fff4da !important;color:#fff4da !important;
+ text-shadow:0 1px 0 rgba(60,44,22,.6),0 5px 18px rgba(3,11,12,.92),0 0 26px rgba(255,216,153,.22)}
+.roomName small{color:#f9e7bd !important;text-shadow:0 1px 7px rgba(3,11,12,.95)}

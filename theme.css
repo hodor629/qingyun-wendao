@@ -1,0 +1,136 @@
+/* 青云问道 v10 · 视觉层
+   只做“表层”：纸面、金线、玉牌按钮、进退场与呼吸。全部可被 prefers-reduced-motion 关掉。 */
+
+/* ── 宣纸面板 ─────────────────────────────────── */
+#hubDrawer{
+  background:
+    radial-gradient(130% 70% at 50% -15%, #ffffffd9, transparent 62%),
+    linear-gradient(180deg, #fdf9ef 0%, #f5eedd 46%, #eee4cf 100%);
+  border:1px solid #b9a06e;
+  border-radius:16px;
+  box-shadow:0 20px 48px #04161c73, 0 2px 0 #fffdf6 inset, 0 0 0 1px #ffffff5e inset;
+  animation:panelIn .3s cubic-bezier(.22,.9,.3,1);
+}
+#hubDrawer:before{
+  content:'';position:absolute;inset:7px;border:1px solid #c9b18340;border-radius:11px;pointer-events:none;
+}
+.drawerHead{
+  position:relative;padding:10px 16px 9px;border-bottom:1px solid #cbb68a;
+  background:linear-gradient(#fffdf6e6,#fffdf600);
+}
+.drawerHead h2{letter-spacing:.18em;color:#22382f;text-shadow:0 1px 0 #fff}
+.drawerHead button{border-radius:8px;padding:5px 12px;font-size:13px}
+#hubBody article{
+  border-bottom:1px solid #c2ad8033;animation:cardIn .36s cubic-bezier(.2,.8,.3,1) backwards;
+}
+#hubBody article:nth-child(2){animation-delay:.03s}
+#hubBody article:nth-child(3){animation-delay:.06s}
+#hubBody article:nth-child(4){animation-delay:.09s}
+#hubBody article:nth-child(5){animation-delay:.12s}
+#hubBody article:nth-child(6){animation-delay:.15s}
+#hubBody article p{color:#3c4d45}
+#hubBody article h3{color:#1f352c;letter-spacing:.02em}
+#hubBody article h3:before{content:'';display:inline-block;width:7px;height:7px;margin-right:9px;transform:rotate(45deg) translateY(-1px);border:1px solid #a98c4d;background:#f3e3ba}
+
+/* ── 玉牌按钮 ─────────────────────────────────── */
+#hubDrawer button,#bag button,#bag .button{
+  background:linear-gradient(180deg,#fdfaf1,#efe7d3);
+  border:1px solid #b3a078;
+  color:#2b3e35;border-radius:9px;
+  box-shadow:0 1px 0 #fff inset, 0 2px 7px #0000001a;
+  transition:transform .12s ease, box-shadow .18s ease, filter .18s ease;
+}
+#hubDrawer button:hover,#bag button:hover,#bag .button:hover{filter:brightness(1.02);box-shadow:0 1px 0 #fff inset,0 4px 12px #0000001f}
+#hubDrawer button:active,#bag button:active,#bag .button:active{transform:translateY(1px) scale(.985);box-shadow:0 1px 2px #0000001f inset}
+#hubDrawer button.primary,#hubBody button.primary{
+  background:linear-gradient(180deg,#f7dfa4,#e2bd74);
+  border-color:#a9853f;color:#3d2d0d;font-weight:700;
+  box-shadow:0 1px 0 #fff5d8 inset, 0 3px 12px #a37c2e3d;
+}
+
+/* ── 斗法：入场、血条、按钮 ───────────────────── */
+@keyframes slideFromLeft{from{opacity:0;translate:-14% 0}to{opacity:1;translate:0 0}}
+@keyframes slideFromRight{from{opacity:0;translate:14% 0}to{opacity:1;translate:0 0}}
+#animatedBattle.enter .fighter.player{animation:slideFromLeft .55s cubic-bezier(.2,.8,.3,1)}
+#animatedBattle.enter .fighter.opponent{animation:slideFromRight .55s cubic-bezier(.2,.8,.3,1)}
+#animatedBattle.enter .arenaTop{animation:panelIn .5s ease-out}
+
+.hpLabel{background:linear-gradient(#0d2429e8,#0a1e23f2);box-shadow:0 2px 10px #03101480,0 1px 0 #ffffff1a inset}
+.hpLabel progress{appearance:none;-webkit-appearance:none;height:9px;border-radius:99px;background:#0b1f23;box-shadow:inset 0 1px 3px #00000080;overflow:hidden}
+.hpLabel progress::-webkit-progress-bar{background:#0b1f23;border-radius:99px}
+.hpLabel progress::-webkit-progress-value{
+  border-radius:99px;
+  background:linear-gradient(90deg,#78cf9f,#c8f0b9);
+  box-shadow:0 0 10px #7fe0b080;
+  transition:width .35s ease;
+}
+.opponent progress::-webkit-progress-value{background:linear-gradient(90deg,#d95c37,#ffb173);box-shadow:0 0 10px #ff8a4a73}
+.hpLabel strong{letter-spacing:.04em}
+.hpLabel span{opacity:.86;font-size:12px}
+
+.arenaControls button{
+  border-radius:10px;
+  box-shadow:0 1px 0 #ffffff1f inset,0 3px 10px #04161c66;
+  transition:transform .12s ease,filter .18s ease;
+}
+.arenaControls button:active{transform:translateY(1px) scale(.985)}
+.arenaControls button:disabled{opacity:.42;filter:grayscale(.35)}
+.arenaControls p{backdrop-filter:blur(3px);border:1px solid #ffffff14}
+
+/* ── 场景：暗角 + 地标呼吸 ────────────────────── */
+.roomPlate:before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(78% 62% at 50% 40%,transparent 46%,#04161cdd 100%);
+}
+.roomPins button{
+  transition:transform .18s ease,box-shadow .18s ease;
+  backdrop-filter:blur(4px);
+}
+.roomPins button:hover{transform:translate(-50%,-50%) scale(1.045);box-shadow:0 0 0 1px #d8c08a55,0 6px 18px #04161c99}
+.roomPins button:after{content:'';position:absolute;inset:-4px;border-radius:30px;border:1px solid #d8c08a2e;animation:pinBreath 3.4s ease-in-out infinite}
+@keyframes pinBreath{0%,100%{opacity:.35}50%{opacity:.8}}
+
+/* ── 标题描金 ─────────────────────────────────── */
+.cult-heading h1,.arenaTop h1,.roomName h1{
+  background:linear-gradient(180deg,#fff9e8 0%,#f0d9a4 55%,#bb975a 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 10px #04161ca0);
+}
+.roomName small,.cult-heading small,.arenaTop small{color:#f0dcb2;letter-spacing:.32em;text-shadow:0 1px 6px #04161c}
+
+/* ── 提示条 ───────────────────────────────────── */
+#notice{
+  background:linear-gradient(#0f2b2ee8,#0a2226f2);border:1px solid #b8a273;border-radius:11px;
+  padding:8px 15px;line-height:1.55;box-shadow:0 10px 30px #03101499,0 1px 0 #ffffff1f inset;
+  backdrop-filter:blur(5px);
+}
+
+/* ── 动效收尾 ─────────────────────────────────── */
+@keyframes panelIn{from{opacity:0;translate:0 10px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+@keyframes cardIn{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){
+  #hubDrawer,#hubBody article,#animatedBattle.enter .fighter,#animatedBattle.enter .arenaTop,.roomPins button:after{animation:none!important}
+}
+
+/* ── 斗法卡片：对手小像 ───────────────────────── */
+.foeCard{display:flex;gap:12px;align-items:flex-start}
+.foeThumb{flex:0 0 62px;height:74px;border-radius:10px;overflow:hidden;position:relative;background:radial-gradient(60% 70% at 50% 40%,#3c5a4f,#142c2b);border:1px solid #b39f70;box-shadow:0 3px 10px #0000001f}
+.foeThumb img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:saturate(1.02)}
+.foeThumb:after{content:'';position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 14px #06211f99}
+.foeBody{flex:1;min-width:0}
+.foeCard h3{margin-top:0}
+@media(max-width:700px){.foeThumb{flex-basis:54px;height:64px}}
+
+.foeThumb{flex:0 0 72px;height:88px;background:radial-gradient(62% 68% at 50% 38%,#4a6a5c,#102524)}
+.foeThumb img{object-position:50% 16%;filter:brightness(1.06) saturate(1.05)}
+@media(max-width:700px){.foeThumb{flex-basis:64px;height:78px}}
+
+/* 小像改为“胸像裁切”，比整身缩略更好认 */
+.foeThumb{flex-basis:70px;height:86px;background-repeat:no-repeat;background-size:255% auto;background-position:50% 10%;}
+.foeThumb img{display:none}
+@media(max-width:700px){.foeThumb{flex-basis:62px;height:78px;background-position:50% 9%}}
+
+/* 换景过渡：一层薄雾先压暗再淡开，替代硬切 */
+.roomVeil{position:absolute;inset:0;background:#04141a;opacity:0;pointer-events:none;z-index:2}
+.roomVeil.veilFade{animation:veil .45s ease-out}
+@keyframes veil{0%{opacity:.82}35%{opacity:.55}100%{opacity:0}}

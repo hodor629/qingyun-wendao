@@ -11,7 +11,7 @@ const roomPlans={
  '修行':['cave','月华剑窟','qi',[[.51,.67,.29,.13,.8],[.12,.54,.18,.36,.95]], [['蒲团吐纳',.5,.66],['参悟心法',.51,.33]]]
 };
 function makeRooms(root,onAction,onBack){
- const stage=document.createElement('section');stage.id='rooms';stage.hidden=true;stage.innerHTML='<div class="roomPlate"><canvas class="relief"></canvas><canvas class="weather"></canvas><div class="roomPins"></div><img class="roomTraveler" src="art/walk.webp" alt="你的角色"><i class="floatBob" aria-hidden="true"></i></div><div class="roomName"><small></small><h1></h1></div><button class="roomBack">回洞府</button>';root.append(stage);
+ const stage=document.createElement('section');stage.id='rooms';stage.hidden=true;stage.innerHTML='<div class="roomPlate"><canvas class="relief"></canvas><canvas class="weather"></canvas><div class="roomPins"></div><img class="roomTraveler" src="art/walk.webp" alt="你的角色"><i class="floatBob" aria-hidden="true"></i><i class="roomVeil" aria-hidden="true"></i></div><div class="roomName"><small></small><h1></h1></div><button class="roomBack">回洞府</button>';root.append(stage);
  const plate=stage.querySelector('.roomPlate'),mesh=stage.querySelector('.relief'),weather=stage.querySelector('.weather'),pins=stage.querySelector('.roomPins'),ctx=weather.getContext('2d'),quiet=matchMedia('(prefers-reduced-motion: reduce)');
  stage.querySelector('.roomBack').onclick=onBack;
  let gl,program,vertices,texture,count=0,room='',raf=0,ready=false,token=0,px=0,py=0,prev=0,w=1,h=1,imgW=766,imgH=510;
@@ -38,7 +38,7 @@ function makeRooms(root,onAction,onBack){
  }
  function start(){cancelAnimationFrame(raf);if(room&&!document.hidden)raf=requestAnimationFrame(frame)}
  new ResizeObserver(resize).observe(plate);plate.onpointermove=e=>{let b=plate.getBoundingClientRect();px=2*(e.clientX-b.left)/w-1;py=1-2*(e.clientY-b.top)/h};plate.onpointerleave=()=>{px=py=0};document.addEventListener('visibilitychange',start);
- return {enter(key){if(key===room)return;room=key;let seq=++token;ready=false;mesh.style.opacity=0;stage.hidden=false;const [slug,name,,features,points]=roomPlans[key];let url='art/rooms/'+slug+'.webp';plate.style.backgroundImage='';plate.dataset.art=slug;stage.querySelector('small').textContent='云州 · '+key;stage.querySelector('h1').textContent=name;
+ return {enter(key){if(key===room)return;room=key;let seq=++token;ready=false;mesh.style.opacity=0;stage.hidden=false;const veil=stage.querySelector('.roomVeil');veil.classList.remove('veilFade');void veil.offsetWidth;veil.classList.add('veilFade');const [slug,name,,features,points]=roomPlans[key];let url='art/rooms/'+slug+'.webp';plate.style.backgroundImage='';plate.dataset.art=slug;stage.querySelector('small').textContent='云州 · '+key;stage.querySelector('h1').textContent=name;
  pins.replaceChildren();points.forEach(([label],i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>onAction(key,i);pins.append(b)});
  stage.querySelector('.roomTraveler').src=key==='修行'?'art/lotus.webp':'art/walk.webp';
  stage.querySelector('.floatBob').hidden=key!=='百艺';

@@ -1,0 +1,40 @@
+.field-dialog {
+ width: min(450px, calc(100vw - 24px));
+ max-height: min(85dvh, 710px);
+ max-width: none;
+ overflow: auto;
+ overscroll-behavior: contain;
+ padding: 15px;
+ border-radius: 14px;
+ border: 1px solid #b1976388;
+ background: #0c2423;
+ color: #f5e5bb;
+ box-shadow: 0 16px 65px #050e13a8;
+}
+.field-dialog::backdrop { background: #091713b3; }
+.field-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.field-heading h2 { margin: 0; color: #fff0c6; font: 700 1.65rem/1.35 "Songti SC", STSong, serif; }
+.field-heading p, #equipment, #filemsg { color: #d1d9bd; margin: 5px 0 0; font-size: .9rem; }
+.field-dialog button, .field-dialog .button { background: #193833; color: #ffe9b6; border: 1px solid #bba16c88; border-radius: 7px; min-height: 36px; padding: 5px 10px; font: inherit; cursor: pointer; }
+.bag-grid, .collection-grid { display: grid; gap: 7px; padding: 0; margin: 0; list-style: none; }
+.bag-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bag-grid li { min-width: 0; min-height: 85px; display: grid; justify-items: center; align-content: center; border: 1px solid #768b6855; border-radius: 8px; padding: 4px; background: #183832; }
+.bag-grid .bag-empty { background: #0e2927; border-style: dashed; }
+.bag-grid i { font-style: normal; font-size: 1.4rem; line-height: 1.2; }
+.bag-grid span { color: var(--item-color); text-align: center; font-size: .79rem; overflow-wrap: anywhere; }
+.bag-grid b { font-size: .85rem; font-variant-numeric: tabular-nums; }
+.game-icon { display: inline-block; width: 62px; max-width: 100%; aspect-ratio: 1; border-radius: 6px; background: #102726 var(--atlas) var(--fish-x) var(--fish-y) / 400% 200% no-repeat; }
+.fish-icon { --atlas: url("art/fish-atlas.webp"); }
+.supply-icon { --atlas: url("art/supplies-atlas.webp"); }
+.bag-grid .game-icon { width: 41px; }
+.fish-locked { filter: brightness(.26) grayscale(1); }
+.collection-grid li { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 10px; padding: 7px; background: #132f2d; border: 1px solid #738b6a50; border-radius: 8px; }
+.collection-grid h3, .collection-grid p { margin: 0; }
+.collection-grid h3 { color: #fff0ca; font-size: 1rem; }
+.collection-grid p { color: #c8d3c1; font-size: .86rem; }
+.collection-grid small { color: #d4b882; font-size: .8rem; }
+.item-grade { color: var(--item-color); font-size: .78rem; }
+.save-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+.save-actions .button { position: relative; display: grid; place-items: center; }
+.save-actions .button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.save-actions .button:focus-within { outline: 2px solid #ffd679; }
