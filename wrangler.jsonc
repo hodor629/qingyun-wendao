@@ -1,0 +1,7 @@
+{
+  "name": "qingyun-wendao",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./.cloudflare-assets"
+  }
+}
