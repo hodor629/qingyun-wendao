@@ -12,7 +12,7 @@ const fishSpecies = [
  {id:'crucian', name:'苔背鲫', grade:'common', pulls:7, qi:3, price:6, detail:'沿石缝啄食水苔，浮标沉得慢。'},
  {id:'trout', name:'青溪鳟', grade:'fine', pulls:8, qi:5, price:9, detail:'喜欢溪心的急流，挂钩后会横向游动。'},
  {id:'koi', name:'赤尾锦鲤', grade:'fine', pulls:9, qi:6, price:11, detail:'尾鳍如橘火，提竿后会朝下游挣扎。'},
- {id:'eel', name:'紫纹鳗', grade:'rare', pulls:10, qi:8, price:17, detail:'常伏在深石底下。发力时先等鱼线松下来。'},
+ {id:'eel', name:'紫纹鳗', grade:'rare', pulls:10, qi:8, price:17, detail:'在寒潭草间产卵。炼气九层时去探山，循溪至寒潭，沿石缝采草。发力时先等鱼线松下来。'},
  {id:'perch', name:'凝霜鳜', grade:'rare', pulls:11, qi:10, price:21, detail:'背鳍像薄冰，转身猛冲时会猛然拉紧鱼线。'},
  {id:'dragon', name:'赤鳞龙鲤', grade:'spirit', pulls:13, qi:15, price:34, detail:'跃水时露出赤鳞，短促的鱼讯需要及时提竿。'},
  {id:'star', name:'玄星灵鲤', grade:'spirit', pulls:14, qi:20, price:50, detail:'身带金星，鱼讯最短，遛鱼时会反复猛冲。'}

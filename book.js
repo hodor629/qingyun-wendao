@@ -11,7 +11,7 @@ const towerCharms = {
 const towerRecipeFloor = 3;
 const routes = {救助:'你用真火烘干残页。沈砚记下你的名字，约你月下再见。',查证:'你帮沈砚查出剑谱上的旧印。药师陆微认出了印主，请你入山取证。',交易:'你用干粮换下半式剑诀。沈砚说，另一半得凭真本事来赢。'};
 const titles = ['初入青山','炼气二层','炼气三层','炼气四层','炼气五层','炼气六层','炼气七层','炼气八层','炼气九层','筑基初成'];
-function initial(){return {version:3,injured:false,intent:0,foxBond:0,foxGuard:false,bridgeFox:false,bridgeHub:{},marketStory:restoreMarketStory(),ruins:0,origin:'',school:'',route:'',letter:false,sect:'',level:0,qi:0,coin:12,grass:2,ore:0,moon:0,pills:0,ward:0,towerCharm:'',tonic:1,weapon:0,mind:0,farm:0,pet:false,wins:0,tower:0,work:'吐纳',stamp:Date.now(),journal:[],battle:null,trek:0,visits:0}}
+function initial(){return {version:3,foundation:restoreFoundation(null,0),injured:false,intent:0,foxBond:0,foxGuard:false,bridgeFox:false,bridgeHub:{},marketStory:restoreMarketStory(),ruins:0,origin:'',school:'',route:'',letter:false,sect:'',level:0,qi:0,coin:12,grass:2,ore:0,moon:0,pills:0,ward:0,towerCharm:'',tonic:1,weapon:0,mind:0,farm:0,pet:false,wins:0,tower:0,work:'吐纳',stamp:Date.now(),journal:[],battle:null,trek:0,visits:0}}
 function migrate(raw){
  if(!raw||![1,2,3].includes(raw.version))return null;
  const result=initial();
@@ -61,6 +61,7 @@ function migrate(raw){
    result.battle.returnTo={mode:place.mode,page:place.page,scroll:Number.isFinite(place.scroll)?Math.max(0,Math.min(3000,place.scroll)):0};
   }
  }
+ result.foundation=restoreFoundation(raw.foundation,result.level);
  result.marketStory=restoreMarketStory(raw.marketStory);
  capQi(result);
  return result
@@ -78,6 +79,7 @@ function breakthroughChecks(state=s){
  const checks=[{label:'修为',met:missing===0,detail:Math.floor(state.qi)+' / '+required+(missing?'，还差 '+missing+' 点。到修行点击「凝神吐纳」。':''),
   target:['修行','meditate','去吐纳']}];
  if(state.level===8){
+  checks.push({label:'寒潭草',met:!!state.foundation?.source,detail:state.foundation?.source?'已备一株。':'冲关需另备 1 株。可循紫纹鳗的线索采药、向沈砚借药，或用两尾同种灵鱼换药。',target:['故人','shop','去坊市选取药路线']});
   const ready=state.grass>=3&&state.moon>=1;
   const materials=(state.grass<3?'还差 '+Math.ceil(3-state.grass)+' 药草。':'')+(state.moon<1?'还差 '+(1-state.moon)+' 月露草。':'');
   const herb=state.moon<1?'先去探山，在寒潭采月露草。':state.grass<3?'先去探山，循溪采药。':'材料已齐，可开始炼丹。';
@@ -243,7 +245,7 @@ function chronicle(){
 }
 function setup(){return '<div class="eyebrow">第一卷 · 初入青山</div><h2>'+(!s.origin?'你从何处来？':'你想修哪一道？')+'</h2>'+(!s.origin?Object.entries(origins).map(([k,v])=>row(k,v,action('以'+k+'入世','origin:'+k))).join(''):Object.entries({剑修:'积剑意，破锋专斩蓄势之敌。',法修:'缚水诀能封住对手本回合的攻击。',体修:'铁衣护身并反震，基础气血更高。'}).map(([k,v])=>row(k,v,action('选'+k,'school:'+k))).join(''))}
 function spend(cost){for(const [k,n] of Object.entries(cost))if(s[k]<n){note('材料不足，看看行囊与坊市。');return false}for(const [k,n] of Object.entries(cost))s[k]-=n;return true}
-function gather(fox){if(fox&&!spend({tonic:1}))return;s.moon++;s.visits++;s.trek=0;if(fox)s.pet=true;record(fox?'你包好了狐爪，灵狐衔着月露草跟你下山。':'月露草已收入行囊，山下有人等你回信。')}
+function gather(fox){if(fox&&!spend({tonic:1}))return;foundationVisit();s.moon++;s.visits++;s.trek=0;if(fox)s.pet=true;record(fox?'你包好了狐爪，灵狐衔着月露草跟你下山。':'月露草已收入行囊，山下有人等你回信。')}
 function startBattle(name,ward=false){
  if(s.battle)return;
  if(ward&&!spend({ward:1}))return;
@@ -281,7 +283,7 @@ function act(id){accrue();let [op,v]=id.split(':');
  case 'sect':s.sect=v;if(v==='散修')s.coin+=12;else s.ore+=4;record(v==='散修'?'你收起行囊，领了散修论剑帖。':'你跨过山门，领到四份矿砂。');break;
  case 'work':s.work=v;note('修行安排已改为'+v);break;
  case 'sit':train();break;
- case 'rise':{const blocker=breakthroughBlocker();if(blocker)return note(blocker);s.qi-=requirement();s.level++;s.coin+=4;if(s.level===9){s.pills--;record('筑基功成。沈砚来信：沉星古墟的封印松动了。第一卷圆满，境界与行囊可用本存档继续。')}else record('灵息贯通，踏入'+titles[s.level]+'。');break}
+ case 'rise':{const blocker=breakthroughBlocker();if(blocker)return note(blocker);s.qi-=requirement();s.level++;s.coin+=4;if(s.level===9){s.pills--;record('筑基功成，已用筑基丹与寒潭草。到故人 · 坊市赴次日之约。沈砚来信：沉星古墟的封印松动了。第一卷圆满，境界与行囊可用本存档继续。')}else record('灵息贯通，踏入'+titles[s.level]+'。');break}
  case 'tonic':if(spend({grass:2})){s.tonic++;note('炼成一包回春散。')}break;
  case 'brew':if(spend({moon:1,grass:3})){s.pills++;record('月华凝结，筑基丹已成。')}break;
  case 'ward':case 'moonward':{

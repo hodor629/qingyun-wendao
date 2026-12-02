@@ -12,6 +12,7 @@ function openBag() {
   const quantity = fishCount(s, fish.id);
   if (quantity) slots.push(itemSlot(fish.name, quantity, fishIcon(fish), fishGrades[fish.grade].color));
  }
+ if(s.level===8&&s.foundation.source)slots.push(itemSlot('寒潭草',1,atlasIcon(3,'supply-icon'),'#88eddf'));
  if (s.ward) slots.push(itemSlot('护脉丹', s.ward, atlasIcon(5,'supply-icon')));
  if (s.ruins === 4) slots.push(itemSlot('古墟地图', 1, atlasIcon(6,'supply-icon')));
  const size = Math.max(12, Math.ceil(slots.length / 4) * 4);

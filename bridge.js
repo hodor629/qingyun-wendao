@@ -173,6 +173,10 @@ function hint(){
  if(!s.visits||s.trek)return ['探山','云雾山寻药 · '+(s.trek?'继续探索':'上山')];
  if(!s.letter)return ['故人','月下之约 · 拆开来信'];
  if(!s.sect)return ['宗门','青岚山门 · 选择去向'];
+ if(s.level===8&&!s.foundation.source)return ['故人','筑基主药 · 去坊市','shop'];
+ if(s.level===9&&s.foundation.escort==='walking')return ['探山','陪沈砚去寒潭','trail'];
+ if(s.level===9&&!s.foundation.reply)return ['故人','筑基之约 · 去坊市','shop'];
+ if(s.foundation.reply==='sign'&&!s.foundation.returned)return ['探山','许芦之约 · 去寒潭','trail'];
  if(s.level===9&&s.ruins<4)return ['探山','沈砚来信 · 探查沉星古墟'];
  return ['委托','镇上有活 · 查看悬赏']
 }
@@ -278,7 +282,7 @@ function combatActivity(){
   (preview.win?'按推荐打法有望获胜。':'按推荐打法风险较高，可先淬器或参悟。')+'</p>'+entry+'</div></div>'+preparation+merit;
 }
 function storyActivity(){
- if(page==='shop')return marketScene(s.marketStory,marketReading)+(marketReading?'':pharmacy());
+ if(page==='shop')return (marketReading?'':foundationPanel('shop',launch))+marketScene(s.marketStory,marketReading)+(marketReading?'':pharmacy());
  if(page==='fox')return '<div class="fox-card">'+entranceIcon('fox')+'<div><h2>寒潭灵狐</h2><label>亲密 '+s.foxBond+'/5 <progress max="5" value="'+s.foxBond+'"></progress></label><p>亲密达到 2 可设为援护，每场减轻一次重击。</p>'+
   '<div class="actions">'+hb('喂两株药草','feed')+hb(s.foxGuard?'切换为随行':'切换为援护','foxguard')+'</div></div></div>';
  return people()+row('坊市旧账','方谨的药铺买卖照旧。进去看看，当年的事会不会还有下文。',hb('去坊市','page:shop'))+(s.level===9?'<article class="story-letter">'+entranceIcon('letter')+'<h2>卷末来信 · 沉星古墟</h2><p>沈砚说，古墟的封印松了。</p>'+hb('前往沉星古墟','ruins')+'</article>':'');
@@ -290,7 +294,7 @@ function showHub(){
  if(!s.school)html=setup();
  else switch(mode){
   case '委托':html=jobPage();break;
-  case '探山':html=page==='ruins'?ruinsPage():mountain(page);break;
+  case '探山':html=page==='ruins'?ruinsPage():(page==='trail'?foundationPanel(page,launch):'')+mountain(page);break;
   case '斗法':html=combatActivity();break;
   case '百艺':html=arts();break;
   case '丹器':html=craftActivity(page,craftTask);break;
@@ -332,6 +336,11 @@ function handleHub(id){const [op,v,target]=id.split(':'),h=extra(),j=bountyById.
  clue='';
  switch(op){
  case 'nav':launch(v,target);return;
+ case 'foundation':
+  if(!s.school||marketReading||!['trail','shop'].includes(page))return;
+  clue='';
+  foundationPanel(page,launch,v);
+  save();showHub();hud();return;
  case 'market':{
   if(mode!=='故人'||page!=='shop'||!s.school)return;
   if(v==='open'||v==='close'){
