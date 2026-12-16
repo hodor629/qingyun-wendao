@@ -13,7 +13,7 @@ const activityTabs = {
 
 function availableActivities(mode) {
  return activityTabs[mode].filter(([key]) => ({
-  ruins: s.level===9 && !s.trek,
+  ruins: s.level>=9 && !s.trek,
   fox: s.pet,
   ridge: mode!=='探山'||!s.trek,
   tower: mode!=='探山'||!s.trek
@@ -29,7 +29,7 @@ function cultivationActivity(page) {
  const title=s.level?titles[s.level]:'炼气一层';
  return '<div class="cultivation-console"><div class="console-realm">'+entranceIcon('meditate')+'<div><h2>'+title+' · '+s.school+'</h2><p>剑意 '+Math.floor(s.intent)+'</p></div></div>'+
   '<div class="activity-meter"><label>修为 <span id="roomQiValue">'+Math.floor(s.qi)+' / '+requirement()+'</span><progress id="roomQi" max="'+requirement()+'" value="'+s.qi+'"></progress></label></div>'+
-  '<div class="actions">'+action('凝神吐纳','sit',true)+action(s.level===8?'冲击筑基':'突破小境','rise')+'</div>'+
+  '<div class="actions">'+action('凝神吐纳','sit',true)+action(s.level===8?'冲击筑基':s.level===11?'冲击结丹':'突破境界','rise')+activityButton('云州山河志','world')+'</div>'+
   '<p id="roomRiseHint" class="rise-hint">'+breakthroughBlocker()+'</p></div>';
 }
 

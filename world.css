@@ -1,0 +1,60 @@
+#cultWorld {
+ display:flex; align-items:center; gap:10px; margin-top:6px; padding:6px 12px;
+ font-size:14px; color:#ffe6ad; background:#0a2929eb; border:1px solid #c7ab74;
+ border-radius:6px; letter-spacing:.06em;
+}
+#cultWorld[hidden]{display:none}
+#cultWorld small {font-size:12px;color:#b8d9c7;letter-spacing:0}
+#cloudAtlas {
+ width:min(950px,95vw); max-width:95vw; max-height:92dvh; padding:clamp(14px,3vw,32px);
+ box-sizing:border-box; border:1px solid #b69a63; border-radius:14px;
+ background:radial-gradient(ellipse at top left,#234842,transparent 65%),#0b211f;
+ color:#eae4cc; box-shadow:0 24px 90px #000a; text-align:left; overflow:auto; overscroll-behavior:contain;
+ font:16px/1.6 "Qingyun Song",serif;
+}
+#cloudAtlas::backdrop {background:#040e11ba;backdrop-filter:blur(5px)}
+#cloudAtlas :is(h2,h3,p,nav,header,footer,section,ol) {margin:0;padding:0;position:static;background:none;border:none;width:auto;height:auto;text-align:left;color:inherit}
+#cloudAtlas h2 {font-size:clamp(24px,4vw,36px);letter-spacing:.12em;line-height:1.3}
+#cloudAtlas h3 {font-size:23px;letter-spacing:.1em}
+#cloudAtlas small {color:#e1be80;font-size:14px}
+#cloudAtlas p,#cloudAtlas li {font-size:15px;line-height:1.65;color:#c5d7c9;margin:10px 0}
+#cloudAtlas .atlasHead,#cloudAtlas .friend,#cloudAtlas .atlasStats,#cloudAtlas footer {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#cloudAtlas .atlasStats {justify-content:flex-start;column-gap:21px;margin:12px 0;color:#edd2a2;font-size:14px}
+#cloudAtlas nav {display:flex;border-bottom:1px solid #b8a87b63;gap:6px}
+#cloudAtlas button {font:inherit;font-size:14px;min-height:38px;padding:7px 12px;border-radius:6px;background:#224540;color:#f0e6cb;border:1px solid #87ab9480;cursor:pointer;box-shadow:none}
+#cloudAtlas nav button {border:0;background:transparent;border-radius:0;min-width:17%;font-size:16px}
+#cloudAtlas button:is([aria-pressed=true],:hover:not(:disabled)),#cloudAtlas .lands footer button:first-child {color:#142b26;background:#e6c794}
+#cloudAtlas button:disabled {opacity:.48;cursor:default}
+#cloudAtlas .lands {display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#cloudAtlas .lands section,#cloudAtlas .friend,#cloudAtlas .hermit {border:1px solid #c8bb8459;background:#0a1d1c99;border-radius:10px;overflow:hidden}
+#cloudAtlas .lands header,#cloudAtlas .hermit {background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:14px;min-height:clamp(115px,20vh,190px);box-sizing:border-box}
+#cloudAtlas .lands section>div,#cloudAtlas .friend,#cloudAtlas .hermit {padding:15px}
+#cloudAtlas .lands p {min-height:3.3em}
+#cloudAtlas footer {justify-content:flex-start}
+#cloudAtlas .friend,#cloudAtlas .hermit {margin-top:12px}
+#cloudAtlas .friend p {margin:3px 0}
+#cloudAtlas .hermit {display:block;padding:24px;background:linear-gradient(90deg,#061614f5,#10241fb3),url(art/rooms/cave.webp) center/cover}
+#cloudAtlas [role=status],#cloudAtlas li {list-style:none;padding:10px 12px;background:#b5b67c12;border-left:2px solid #c4aa70;color:#ffdf9f;margin-top:12px}
+@media(max-width:740px){
+ #cloudAtlas .lands{grid-template-columns:1fr}
+ #cloudAtlas .lands p{min-height:0;margin:4px 0 9px}
+ #cloudAtlas .lands header{min-height:85px}
+ #cloudAtlas nav button{flex:1;padding-inline:4px}
+ #cloudAtlas .atlasStats{column-gap:12px;row-gap:2px}
+}
+@media(max-height:600px){
+ #cultWorld small{display:none}
+ #cultWorld{margin:0;display:inline-flex}
+}
+#cultivation .cult-heading{z-index:2}
+#cultivation .cult-avatar{pointer-events:none}
+#cloudAtlas nav button{min-width:0;flex:1}
+@media(max-width:740px){
+ body:has(#cultivation:not([hidden])) #notice{top:5px;max-width:76vw;padding:4px 9px;font-size:13px}
+}
+@media(max-height:720px) and (min-width:741px){
+ #cultivation .cult-heading{top:18px}
+ #cultivation .cult-heading h1{font-size:44px}
+}
+#cloudAtlas .favor {position:static;flex-basis:100%;border-top:1px solid #bfac7166;padding:10px 0 0;background:none;text-align:left}
+#cloudAtlas .favor footer {margin-top:9px}

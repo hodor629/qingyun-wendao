@@ -10,12 +10,12 @@ const towerCharms = {
 };
 const towerRecipeFloor = 3;
 const routes = {救助:'你用真火烘干残页。沈砚记下你的名字，约你月下再见。',查证:'你帮沈砚查出剑谱上的旧印。药师陆微认出了印主，请你入山取证。',交易:'你用干粮换下半式剑诀。沈砚说，另一半得凭真本事来赢。'};
-const titles = ['初入青山','炼气二层','炼气三层','炼气四层','炼气五层','炼气六层','炼气七层','炼气八层','炼气九层','筑基初成'];
-function initial(){return {version:3,foundation:restoreFoundation(null,0),injured:false,intent:0,foxBond:0,foxGuard:false,bridgeFox:false,bridgeHub:{},marketStory:restoreMarketStory(),ruins:0,origin:'',school:'',route:'',letter:false,sect:'',level:0,qi:0,coin:12,grass:2,ore:0,moon:0,pills:0,ward:0,towerCharm:'',tonic:1,weapon:0,mind:0,farm:0,pet:false,wins:0,tower:0,work:'吐纳',stamp:Date.now(),journal:[],battle:null,trek:0,visits:0}}
+const titles = ['初入青山','炼气二层','炼气三层','炼气四层','炼气五层','炼气六层','炼气七层','炼气八层','炼气九层','筑基初成','筑基中期','筑基后期','结丹初期'];
+function initial(){return {version:3,world:restoreWorld(),foundation:restoreFoundation(null,0),injured:false,intent:0,foxBond:0,foxGuard:false,bridgeFox:false,bridgeHub:{},marketStory:restoreMarketStory(),ruins:0,origin:'',school:'',route:'',letter:false,sect:'',level:0,qi:0,coin:12,grass:2,ore:0,moon:0,pills:0,ward:0,towerCharm:'',tonic:1,weapon:0,mind:0,farm:0,pet:false,wins:0,tower:0,work:'吐纳',stamp:Date.now(),journal:[],battle:null,trek:0,visits:0}}
 function migrate(raw){
  if(!raw||![1,2,3].includes(raw.version))return null;
  const result=initial();
- const limits={level:9,weapon:60,mind:60,farm:60,trek:2,tower:150,coin:1e7,qi:1e9,intent:1e7,foxBond:5,ruins:4,stamp:Date.now()};
+ const limits={level:12,weapon:60,mind:60,farm:60,trek:2,tower:150,coin:1e7,qi:1e9,intent:1e7,foxBond:5,ruins:4,stamp:Date.now()};
  const fractional=new Set(['grass','ore','qi','intent']);
  const choices={origin:['',...Object.keys(origins)],school:['',...Object.keys(schools)],route:['',...Object.keys(routes)],sect:['','青岚宗','散修'],towerCharm:['',...Object.keys(towerCharms)],work:['吐纳','采药','采矿']};
  for(const [k,value] of Object.entries(result)){
@@ -26,7 +26,7 @@ function migrate(raw){
   }else if(typeof value==='boolean'&&typeof v==='boolean')result[k]=v;
   else if(choices[k]?.includes(v))result[k]=v;
  }
- if(!('level' in raw)||!Number.isInteger(raw.level)||raw.level<0||raw.level>9)return null;
+ if(!('level' in raw)||!Number.isInteger(raw.level)||raw.level<0||raw.level>12)return null;
  result.journal=Array.isArray(raw.journal)?raw.journal.filter(x=>typeof x==='string').slice(0,30).map(x=>x.slice(0,300)):[];
  const hub=raw.bridgeHub;
  if(hub&&typeof hub==='object'){
@@ -61,6 +61,7 @@ function migrate(raw){
    result.battle.returnTo={mode:place.mode,page:place.page,scroll:Number.isFinite(place.scroll)?Math.max(0,Math.min(3000,place.scroll)):0};
   }
  }
+ result.world=restoreWorld(raw.world);
  result.foundation=restoreFoundation(raw.foundation,result.level);
  result.marketStory=restoreMarketStory(raw.marketStory);
  capQi(result);
@@ -71,9 +72,9 @@ try{const raw=localStorage.getItem(SAVE);if(raw)s=migrate(JSON.parse(raw))||s}ca
 function save(){capQi(s);try{localStorage.setItem(SAVE,JSON.stringify(s))}catch{if(!storeFailure){storeFailure=true;note('浏览器无法保存，请打开存档页面导出。')}}}
 function note(t){$('notice').textContent=t;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('notice').textContent='',3400)}
 function record(t){s.journal.unshift(t);s.journal=s.journal.slice(0,30);note(t)}
-function requirement(state=s){return 20+10*state.level}
+function requirement(state=s){return state.level<9?20+10*state.level:120+60*(state.level-9)}
 function breakthroughChecks(state=s){
- if(state.level===9)return [];
+ if(state.level===12)return [];
  if(!state.school)return [{label:'修行流派',met:false,detail:'先选择出身，再选择剑修、法修或体修。',target:['修行','meditate','选择流派']}];
  const required=requirement(state), missing=Math.max(0,Math.ceil(required-state.qi));
  const checks=[{label:'修为',met:missing===0,detail:Math.floor(state.qi)+' / '+required+(missing?'，还差 '+missing+' 点。到修行点击「凝神吐纳」。':''),
@@ -94,17 +95,18 @@ function breakthroughChecks(state=s){
    !state.visits?'先完成一次云雾山寻药，再去故人拆信。':'先去故人拆开沈砚的来信，然后到宗门选择。';
   checks.push({label:'宗门去向',met:!!state.sect,detail:state.sect?'已选 '+state.sect+'。':routeDetail,target:next});
  }
+ if(state.level>=9)checks.push(...worldChecks(state));
  return checks;
 }
 function breakthroughBlocker(state=s){
- if(state.level===9)return '已完成第一卷筑基。';
+ if(state.level===12)return '已达结丹初期，可继续探索云州。';
  const unmet=breakthroughChecks(state).filter(check=>!check.met);
  return unmet.length?'待完成：'+unmet.map(check=>check.label).join('、')+'。点击突破查看步骤。':'';
 }
 function qiCap(state=s){return Math.floor(1.5*requirement(state))}
 function capQi(state){const over=Math.max(0,state.qi-qiCap(state));if(over){state.intent+=over/10;state.qi=qiCap(state)}}
-function hpMax(){return 55+s.level*6+(s.school==='体修'?20:0)}
-function attackPower(){return 6+s.weapon*3+s.level+(s.letter&&s.route==='救助'?3:0)+(s.pet?2+s.foxBond:0)}
+function hpMax(){return 55+s.level*6+Math.max(0,s.level-9)*10+(s.school==='体修'?20:0)}
+function attackPower(){return 6+(s.world.owners[2]===3?6:0)+s.weapon*3+s.level+Math.max(0,s.level-9)*3+(s.letter&&s.route==='救助'?3:0)+(s.pet?2+s.foxBond:0)}
 function rating(){return attackPower()*3+hpMax()+s.mind*4}
 const foes={山狼:{hp:22,hit:8},石猿:{hp:50,hit:13},试剑:{hp:44,hit:12},塔灵:{hp:n=>30+n*10,hit:n=>9+n*2}};
 function foeHp(name,tower=s.tower){const f=foes[name];return typeof f.hp==='function'?f.hp(tower):f.hp}
@@ -119,7 +121,7 @@ function battleState(name,tower=s.tower,ward=false){
 }
 
 function attackDamage(battle){
- return attackPower()+(!battle.turn&&s.route==='交易'&&s.letter?8:0)+(!battle.turn&&s.origin==='猎户'?4:0)+(!battle.turn&&battle.charm==='flame'?8:0);
+ return attackPower()+(!battle.turn&&s.world.people[1].favor==='help'?5:0)+(!battle.turn&&s.route==='交易'&&s.letter?8:0)+(!battle.turn&&s.origin==='猎户'?4:0)+(!battle.turn&&battle.charm==='flame'?8:0);
 }
 
 function battleExchange(battle,move,tower=s.tower){
@@ -189,7 +191,7 @@ function forecast(name,tower=s.tower,ward=false){
  }
  return {hp:battle.max,rounds:battle.turn,intake,win:battle.hp>0&&battle.enemy===0};
 }
-function forgePrice(){return 6+s.weapon*4-(s.origin==='铁匠'?2:0)}
+function forgePrice(){return 6+(s.world.owners[2]===3?6:0)+s.weapon*4-(s.origin==='铁匠'?2:0)}
 function mindPrice(){return 10+s.mind*5}
 function train(){const amount=(4+s.mind)*(s.injured?.7:1),hurt=s.injured;s.injured=false;s.qi+=amount;capQi(s);note((hurt?'带伤吐纳':'凝神吐纳')+' · 获得 '+Number(amount.toFixed(1))+' 修行值（溢出转剑意）');return amount}
 
@@ -283,7 +285,12 @@ function act(id){accrue();let [op,v]=id.split(':');
  case 'sect':s.sect=v;if(v==='散修')s.coin+=12;else s.ore+=4;record(v==='散修'?'你收起行囊，领了散修论剑帖。':'你跨过山门，领到四份矿砂。');break;
  case 'work':s.work=v;note('修行安排已改为'+v);break;
  case 'sit':train();break;
- case 'rise':{const blocker=breakthroughBlocker();if(blocker)return note(blocker);s.qi-=requirement();s.level++;s.coin+=4;if(s.level===9){s.pills--;record('筑基功成，已用筑基丹与寒潭草。到故人 · 坊市赴次日之约。沈砚来信：沉星古墟的封印松动了。第一卷圆满，境界与行囊可用本存档继续。')}else record('灵息贯通，踏入'+titles[s.level]+'。');break}
+ case 'rise':{const blocker=breakthroughBlocker();if(blocker)return note(blocker);if(s.level>=9){
+  const [practice,essence]=worldCosts[s.level-9];
+  s.world.insight-=practice;
+  s.world.essence-=essence;
+ }
+ s.qi-=requirement();s.level++;s.coin+=4;if(s.level===9){s.pills--;record('筑基功成，已用筑基丹与寒潭草。到故人 · 坊市赴次日之约。沈砚来信：沉星古墟的封印松动了。第一卷圆满，境界与行囊可用本存档继续。')}else record('灵息贯通，踏入'+titles[s.level]+'。');break}
  case 'tonic':if(spend({grass:2})){s.tonic++;note('炼成一包回春散。')}break;
  case 'brew':if(spend({moon:1,grass:3})){s.pills++;record('月华凝结，筑基丹已成。')}break;
  case 'ward':case 'moonward':{

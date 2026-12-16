@@ -6,8 +6,8 @@ const replies={
  refuse:'你推回保书。许芦收起药方，去柜前问起了收鱼的价钱。'
 };
 function restoreFoundation(raw,level){
- const source=level>=8&&['pool','loan','trade'].includes(raw?.source)?raw.source:level===9?'legacy':'';
- const dawn=level===9&&(source==='legacy'||raw?.dawn===true);
+ const source=level>=8&&['pool','loan','trade'].includes(raw?.source)?raw.source:level>=9?'legacy':'';
+ const dawn=level>=9&&(source==='legacy'||raw?.dawn===true);
  const escort=dawn&&source==='loan'&&['walking','done'].includes(raw?.escort)?raw.escort:'';
  const reply=dawn&&(source!=='loan'||escort==='done')&&Object.keys(replies).includes(raw?.reply)?raw.reply:'';
  return {source,dawn,escort,reply,returned:reply==='sign'&&raw?.returned===true};
@@ -58,7 +58,7 @@ function foundationPanel(place,launch,choice){
     acquire('trade');
    }));
   }
- }else if(s.level===9){
+ }else if(s.level>=9){
   if(!f.dawn)html=row('筑基当晚','药铺已打烊，方谨留话请你明早再来。',button('sleep','歇至次日',()=>{f.dawn=true;record('翌日清晨，坊市开门了。')}));
   else if(f.source==='loan'&&f.escort!=='done')html=row('沈砚来赴约','“父亲的药匣还在潭边。我想取回来。”陪他循溪采药下山，再回药铺。',button('escort','一同上山',()=>{f.escort='walking';mountain()}));
   else if(f.reply)html=row('药铺内堂',f.returned?'许芦已还清药账，押金已退。':replies[f.reply],f.reply==='sign'&&!f.returned?button('meet','去寒潭赴约',mountain):'');

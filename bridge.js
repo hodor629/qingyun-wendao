@@ -174,10 +174,11 @@ function hint(){
  if(!s.letter)return ['故人','月下之约 · 拆开来信'];
  if(!s.sect)return ['宗门','青岚山门 · 选择去向'];
  if(s.level===8&&!s.foundation.source)return ['故人','筑基主药 · 去坊市','shop'];
- if(s.level===9&&s.foundation.escort==='walking')return ['探山','陪沈砚去寒潭','trail'];
- if(s.level===9&&!s.foundation.reply)return ['故人','筑基之约 · 去坊市','shop'];
+ if(s.level>=9&&s.foundation.escort==='walking')return ['探山','陪沈砚去寒潭','trail'];
+ if(s.level>=9&&!s.foundation.reply)return ['故人','筑基之约 · 去坊市','shop'];
  if(s.foundation.reply==='sign'&&!s.foundation.returned)return ['探山','许芦之约 · 去寒潭','trail'];
- if(s.level===9&&s.ruins<4)return ['探山','沈砚来信 · 探查沉星古墟'];
+ if(s.level>=9&&s.ruins<4)return ['探山','沈砚来信 · 探查沉星古墟'];
+ if(s.level>=9)return ['修行','云州历练 · 参悟破境','meditate'];
  return ['委托','镇上有活 · 查看悬赏']
 }
 function hud(){
@@ -285,7 +286,7 @@ function storyActivity(){
  if(page==='shop')return (marketReading?'':foundationPanel('shop',launch))+marketScene(s.marketStory,marketReading)+(marketReading?'':pharmacy());
  if(page==='fox')return '<div class="fox-card">'+entranceIcon('fox')+'<div><h2>寒潭灵狐</h2><label>亲密 '+s.foxBond+'/5 <progress max="5" value="'+s.foxBond+'"></progress></label><p>亲密达到 2 可设为援护，每场减轻一次重击。</p>'+
   '<div class="actions">'+hb('喂两株药草','feed')+hb(s.foxGuard?'切换为随行':'切换为援护','foxguard')+'</div></div></div>';
- return people()+row('坊市旧账','方谨的药铺买卖照旧。进去看看，当年的事会不会还有下文。',hb('去坊市','page:shop'))+(s.level===9?'<article class="story-letter">'+entranceIcon('letter')+'<h2>卷末来信 · 沉星古墟</h2><p>沈砚说，古墟的封印松了。</p>'+hb('前往沉星古墟','ruins')+'</article>':'');
+ return people()+row('坊市旧账','方谨的药铺买卖照旧。进去看看，当年的事会不会还有下文。',hb('去坊市','page:shop'))+(s.level>=9?'<article class="story-letter">'+entranceIcon('letter')+'<h2>卷末来信 · 沉星古墟</h2><p>沈砚说，古墟的封印松了。</p>'+hb('前往沉星古墟','ruins')+'</article>':'');
 }
 function showHub(){
  const pages=availableActivities(mode);
@@ -336,6 +337,7 @@ function handleHub(id){const [op,v,target]=id.split(':'),h=extra(),j=bountyById.
  clue='';
  switch(op){
  case 'nav':launch(v,target);return;
+ case 'world':openWorld();return;
  case 'foundation':
   if(!s.school||marketReading||!['trail','shop'].includes(page))return;
   clue='';
@@ -419,9 +421,9 @@ function handleHub(id){const [op,v,target]=id.split(':'),h=extra(),j=bountyById.
  case 'intent':if(spend({intent:12})){s.mind++;record('凝剑意参悟，心法提升一阶。')}break;
  case 'feed':if(s.pet&&s.foxBond<5&&spend({grass:2})){s.foxBond++;record('灵狐叼住药草，亲密 +1。')}break;
  case 'foxguard':if(s.pet&&s.foxBond>=2){s.foxGuard=!s.foxGuard;note(s.foxGuard?'灵狐已准备援护。':'灵狐改为随行。')}else note('灵狐亲密达到 2 后可以援护。');break;
- case 'ruinStart':if(s.level===9&&!s.ruins){s.ruins=1;record('依照沈砚的来信，终于找到封门石。')}break;
+ case 'ruinStart':if(s.level>=9&&!s.ruins){s.ruins=1;record('依照沈砚的来信，终于找到封门石。')}break;
  case 'ruin':{
-  const step=ruinSteps[s.ruins-1];if(s.level!==9||!step)break;
+  const step=ruinSteps[s.ruins-1];if(s.level<9||!step)break;
   if(s.ruins<3&&Number(v)!==step[3]){note('石纹没有响应，再看看线索。');break}
   s.ruins++;
   if(s.ruins===4){s.coin+=20;s.intent+=Number(v)===1?8:3;record('取得古墟地图，获 20 灵石与剑意。此行已记入存档。')}
@@ -447,9 +449,10 @@ activityView.onclick=e=>{
  if(!op)return;
  if(op==='people'){launch('故人','story');return}
  const previous=$('notice').textContent;
+ const oldLevel=s.level;
  commit(op);
  if(s.battle){nextTurn=0;showArena();return}
- if(op==='rise'&&breakthroughBlocker()){openBreakthroughGuide();return}
+ if(op==='rise'&&s.level===oldLevel&&breakthroughBlocker()){openBreakthroughGuide();return}
  clue=op==='rise'||$('notice').textContent!==previous?$('notice').textContent:'';
  showHub();
 };
@@ -457,7 +460,7 @@ const breakthroughDialog=$('breakthroughDialog'), breakthroughSteps=$('breakthro
 let guideMarkup='';
 function renderBreakthroughGuide(){
  const checks=breakthroughChecks();
- const title=s.level===9?'筑基初成 · 第一卷已完成':s.school?'下一境界 · '+titles[s.level+1]:'入世准备';
+ const title=s.level===12?'结丹初期 · 当前最高境界':s.school?'下一境界 · '+titles[s.level+1]:'入世准备';
  setText($('breakthroughTarget'),title+(checks.length&&checks.every(check=>check.met)?' · 条件齐全，返回即可突破。':''));
  const html=checks.map((check,index)=>{
   const [,,label]=check.target;
@@ -484,6 +487,7 @@ breakthroughSteps.onclick=event=>{
  if(!check)return;
  const [destination,subpage]=check.target;
  breakthroughDialog.close();
+ if(destination==='云州')return openWorld(subpage);
  launch(destination,subpage);
  activityNav.querySelector('[aria-current="page"]')?.focus({preventScroll:true});
 };
@@ -508,8 +512,14 @@ setInterval(()=>{
 const cultivation=document.createElement('section');
 cultivation.id='cultivation';
 cultivation.hidden=true;
-cultivation.innerHTML='<div class="cult-heading"><small>青云问道</small><h1>松风洞府</h1><p id="cultRealm"></p></div><button id="cultBridge">游青石桥</button><div class="cult-avatar"><div class="aura"></div><img src="art/lotus.webp" alt="盘坐修炼中的道友"><span class="orbit"></span></div><div class="cult-controls"><div class="cult-meter"><span id="cultQi"></span><progress id="cultProgress" max="1" aria-label="突破修为进度"></progress></div><div class="cult-actions"><button id="cultSit">引气吐纳</button><button id="cultRise" aria-describedby="cultRiseHint">突破境界</button></div><p id="cultRiseHint" class="rise-hint"></p><button id="cultGoal"></button></div>';
+cultivation.innerHTML='<div class="cult-heading"><small>青云问道</small><h1>松风洞府</h1><p id="cultRealm"></p><button id="cultWorld" hidden>云州山河志 <small id="cultDate"></small> ›</button></div><button id="cultBridge">游青石桥</button><div class="cult-avatar"><div class="aura"></div><img src="art/lotus.webp" alt="盘坐修炼中的道友"><span class="orbit"></span></div><div class="cult-controls"><div class="cult-meter"><span id="cultQi"></span><progress id="cultProgress" max="1" aria-label="突破修为进度"></progress></div><div class="cult-actions"><button id="cultSit">引气吐纳</button><button id="cultRise" aria-describedby="cultRiseHint">突破境界</button></div><p id="cultRiseHint" class="rise-hint"></p><button id="cultGoal"></button></div>';
 scene.append(cultivation);
+const openWorld=createWorldView(()=>{
+ refreshCultivation();
+ hud();
+ if(!activityView.hidden)showHub();
+});
+$('cultWorld').onclick=()=>openWorld();
 const arena=document.createElement('section');
 arena.id='animatedBattle';
 arena.hidden=true;
@@ -519,6 +529,8 @@ scene.append(arena);
 let automatic=false,nextTurn=0,finishTimer=0;
 function refreshCultivation(){
  if(cultivation.hidden)return;
+ $('cultWorld').hidden=!s.school;
+ setText($('cultDate'),worldDate(s.world.turn));
  setText($('cultRealm'),s.school?(s.level?titles[s.level]:'炼气一层')+' · '+s.school:'初入仙途');
  setText($('cultQi'),s.school?'修为 '+Math.min(Math.floor(s.qi),requirement())+'/'+requirement()+(s.injured?' · 带伤':'')+' · 剑意 '+Math.floor(s.intent):'选择出身与初修方向');
  const progress=$('cultProgress'), value=s.school?Math.min(1,s.qi/requirement()):0;
