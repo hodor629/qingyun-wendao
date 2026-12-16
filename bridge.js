@@ -263,7 +263,7 @@ function combatActivity(){
  const tower=page==='tower';
  const locked=page==='arena'&&!s.sect;
  const foe=page==='arena'?'试剑':tower?'塔灵':'石猿';
- const art=page==='arena'?'duelist':tower?'foe-spirit':'foe-ape';
+ const art=page==='arena'?'rival':tower?'foe-spirit':'foe-ape';
  const title=tower?'镇妖塔 · 第 '+(s.tower+1)+' 层':foe;
  const trial='<div class="trial-image" style="background-image:url(art/'+art+'.webp)" aria-hidden="true"></div>';
  if(locked)return '<div class="trial-card">'+trial+'<div><h2>论剑台</h2><p>选定宗门去向后，即可来此切磋。</p>'+hb('前往宗门','nav:宗门')+'</div></div>';
@@ -512,7 +512,30 @@ setInterval(()=>{
 const cultivation=document.createElement('section');
 cultivation.id='cultivation';
 cultivation.hidden=true;
-cultivation.innerHTML='<div class="cult-heading"><small>青云问道</small><h1>松风洞府</h1><p id="cultRealm"></p><button id="cultWorld" hidden>云州山河志 <small id="cultDate"></small> ›</button></div><button id="cultBridge">游青石桥</button><div class="cult-avatar"><div class="aura"></div><img src="art/lotus.webp" alt="盘坐修炼中的道友"><span class="orbit"></span></div><div class="cult-controls"><div class="cult-meter"><span id="cultQi"></span><progress id="cultProgress" max="1" aria-label="突破修为进度"></progress></div><div class="cult-actions"><button id="cultSit">引气吐纳</button><button id="cultRise" aria-describedby="cultRiseHint">突破境界</button></div><p id="cultRiseHint" class="rise-hint"></p><button id="cultGoal"></button></div>';
+cultivation.innerHTML=`
+ <canvas id="terraceLight" aria-hidden="true"></canvas>
+ <div class="cult-heading">
+  <div class="masthead"><span>青云问道</span><i></i><small id="cultDate"></small></div>
+  <h1>松风洞府</h1>
+  <p id="cultRealm"></p>
+ </div>
+ <div class="terraceLinks">
+  <button id="cultWorld" hidden>云州山河志</button>
+  <button id="cultBridge">游青石桥</button>
+  <button id="viewOnly" aria-pressed="false" title="隐藏界面，按 Esc 恢复">观景</button>
+ </div>
+ <div class="cult-controls">
+  <div class="cult-meter">
+   <span id="cultQi"></span>
+   <progress id="cultProgress" max="1" aria-label="突破修为进度"></progress>
+  </div>
+  <div class="cult-actions">
+   <button id="cultSit">引气吐纳</button>
+   <button id="cultRise" aria-describedby="cultRiseHint">突破境界</button>
+  </div>
+  <p id="cultRiseHint" class="rise-hint"></p>
+  <button id="cultGoal"></button>
+ </div>`;
 scene.append(cultivation);
 const openWorld=createWorldView(()=>{
  refreshCultivation();
@@ -520,6 +543,16 @@ const openWorld=createWorldView(()=>{
  if(!activityView.hidden)showHub();
 });
 $('cultWorld').onclick=()=>openWorld();
+const terracePulse=createTerrace(cultivation);
+function setScenicView(active){
+ scene.classList.toggle('scenic',active);
+ $('viewOnly').setAttribute('aria-pressed',String(active));
+ $('viewOnly').textContent=active?'返回':'观景';
+}
+$('viewOnly').onclick=()=>setScenicView(!scene.classList.contains('scenic'));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&scene.classList.contains('scenic'))setScenicView(false);
+});
 const arena=document.createElement('section');
 arena.id='animatedBattle';
 arena.hidden=true;
@@ -529,9 +562,10 @@ scene.append(arena);
 let automatic=false,nextTurn=0,finishTimer=0;
 function refreshCultivation(){
  if(cultivation.hidden)return;
+ cultivation.classList.toggle('beginning',!s.school);
  $('cultWorld').hidden=!s.school;
  setText($('cultDate'),worldDate(s.world.turn));
- setText($('cultRealm'),s.school?(s.level?titles[s.level]:'炼气一层')+' · '+s.school:'初入仙途');
+ setText($('cultRealm'),s.school?realmName(s)+'　·　'+s.school+'　·　'+(s.sect||'未入宗门'):'第一卷　·　初入青山');
  setText($('cultQi'),s.school?'修为 '+Math.min(Math.floor(s.qi),requirement())+'/'+requirement()+(s.injured?' · 带伤':'')+' · 剑意 '+Math.floor(s.intent):'选择出身与初修方向');
  const progress=$('cultProgress'), value=s.school?Math.min(1,s.qi/requirement()):0;
  if(progress.value!==value)progress.value=value;
@@ -556,9 +590,9 @@ function floatAt(side,text,n){
 $('cultBridge').onclick=()=>{cultivation.hidden=true;startBridge()};
 $('cultSit').onclick=()=>{
  if(!s.school){launch('修行');return}
- SFX.ui();commit('sit');refreshCultivation();animateClass(cultivation,'channeling')
+ SFX.ui();commit('sit');refreshCultivation();terracePulse(false)
 };
-$('cultRise').onclick=()=>{const before=s.level;commit('rise');refreshCultivation();if(s.level>before){animateClass(cultivation,'ascend');SFX.rise();SFX.buzz(24)}else {SFX.deny();openBreakthroughGuide()}};
+$('cultRise').onclick=()=>{const before=s.level;commit('rise');refreshCultivation();if(s.level>before){terracePulse(true);animateClass(cultivation,'ascend');SFX.rise();SFX.buzz(24)}else {SFX.deny();openBreakthroughGuide()}};
 let battleReturn;
 function battleOrigin(battle){
  if(battle.returnTo&&activityTabs[battle.returnTo.mode]?.some(([key])=>key===battle.returnTo.page))return battle.returnTo;
@@ -582,7 +616,7 @@ function showArena(){
  battleReturn=battleOrigin(b);
  fishing.close();
  clearTimeout(finishTimer);rooms.exit();closeActivities();cultivation.hidden=true;arena.hidden=false;scene.classList.remove('insideRoom');
- const foeArt={山狼:'art/foe-wolf.webp',石猿:'art/foe-ape.webp',塔灵:'art/foe-spirit.webp',试剑:'art/duelist.webp'}[b.name]||'art/guardian.webp';
+ const foeArt={山狼:'art/foe-wolf.webp',石猿:'art/foe-ape.webp',塔灵:'art/foe-spirit.webp',试剑:'art/rival.webp'}[b.name]||'art/guardian.webp';
  $('foeName').textContent=b.name;$('foeArt').alt=b.name;$('foeArt').src=foeArt;
  arena.classList.toggle('enter',b.turn===0);
  $('arenaLeave').textContent='撤离';

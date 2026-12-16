@@ -239,22 +239,33 @@ function createWorldView(refresh){
  dialog.setAttribute('aria-label','云州山河志');
  document.body.append(dialog);
  const tabs={map:'山河',people:'道友',relics:'异宝',retreat:'闭关',log:'见闻'};
- let page='map',feedback='';
+ let page='map',feedback='',selected=-1;
  function button(label,op,i,enabled=true){
   return '<button type="button" data-action="'+op+'" data-index="'+i+'" '+(enabled?'':'disabled')+'>'+label+'</button>';
  }
  function map(w){
   const {falseLead,rival,target,rare}=seasonPlan(w);
   const canTravel=remainingSeasons(s)>1;
-  return '<p>三处风声，一处为假。道友也可能看走眼。出行耗一季，回来时各地消息会更新。'+(canTravel?'':'寿元将尽，请先在闭关页延寿。')+'</p><div class="lands">'+provinces.map((site,i)=>{
-   const known=w.known&(1<<i),competing=rival>=0&&target===i;
-   const hint=(competing?wanderers[rival].name+'在路上 · ':'')+(known?(falseLead===i?'空消息':'确有灵迹'):'未查证');
-   const scout=!known&&s.pet&&w.scouted===3;
-   return '<section><header style="background-image:linear-gradient(transparent,#071d1ce6),url(art/rooms/'+site.art+'.webp)"><h3>'+site.name+'</h3></header><div><small>'+hint+'</small><p>'+site.sign+(i===rare?' 此地有异光，疑是'+heirlooms[i].name+'。':'')+'</p><footer>'+
-    button('独行寻宝', 'seek',i,canTravel)+
-    (competing?button('结伴分宝','join',i,canTravel):'')+(known||i===rare?'':scout?button('灵狐探路','scout',i):button('查证 · '+inquiryCost(w)+' 灵石','ask',i,s.coin>=inquiryCost(w)))+
-    '</footer></div></section>';
-  }).join('')+'</div><p>独取可得 2 灵髓。与同行者分宝得 1 灵髓，交情增加 2 点。抢先独取会损失 1 点交情。若有异宝，分宝时归同行者。</p>';
+  const index=selected<0?target:selected;
+  const site=provinces[index];
+  const pins=provinces.map((place,i)=>{
+   const visitor=rival>=0&&target===i?wanderers[rival].name+'在途':'';
+   const message=w.known&(1<<i)?(i===falseLead?'空消息':'确有灵迹'):i===rare?'异光现世':visitor;
+   return '<button data-region="'+i+'" aria-pressed="'+(i===index)+'">'+place.name+
+    (message?'<small>'+message+'</small>':'')+'</button>';
+  }).join('');
+  const known=w.known&(1<<index);
+  const competing=rival>=0&&target===index;
+  const scout=s.pet&&w.scouted===3;
+  const hint=known?(index===falseLead?'已查证 · 空消息':'已查证 · 确有灵迹'):index===rare?'异光冲天':'尚未查证';
+  const company=competing? '<p>'+wanderers[rival].name+'也正赶往此地。结伴可得 1 灵髓与 2 点交情，异宝归同行者。抢先独取会损失 1 点交情。</p>':'';
+  const inspect=known||index===rare?'':scout?button('灵狐探路','scout',index):
+   button('查证 · '+inquiryCost(w)+' 灵石','ask',index,s.coin>=inquiryCost(w));
+  return '<div class="atlasJourney"><div class="provinceMap">'+pins+'</div>'+
+   '<section class="regionDetail"><small>'+hint+'</small><h3>'+site.name+'</h3><p>'+site.sign+
+   (index===rare?' 此地有异光，疑是'+heirlooms[index].name+'。':'')+'</p>'+company+
+   '<footer>'+button('独行寻宝','seek',index,canTravel)+(competing?button('结伴分宝','join',index,canTravel):'')+inspect+
+   '</footer><p>'+(canTravel?'出行一季 · 独得 2 灵髓。三处传闻中有一处为假。':'寿元将尽，请先在闭关页延寿。')+'</p></section></div>';
  }
  function relics(w){
   return '<p>每年春季留意山河异光。每件异宝世间仅有一件，入手后自动生效。</p>'+heirlooms.map((relic,i)=>{
@@ -265,16 +276,16 @@ function createWorldView(refresh){
   }).join('');
  }
  function people(w){
-  return '<p>每季可给每位道友送一次药。交情达到 2 点，换取灵髓只需 4 灵石。</p>'+w.people.map((p,i)=>{
+  return '<p>每季可给每位道友送一次药。交情达到 2 点，换取灵髓只需 4 灵石。</p><div class="companions">'+w.people.map((p,i)=>{
    const npc=wanderers[i],cost=p.bond>=2?4:10;
    const title=p.gone?'已坐化':wanderingRanks[p.rank]+' · '+(npc.age+Math.floor(w.turn/4))+' 岁';
    const request=requests[i];
    const greeting=p.favor==='help'?request.perk:p.favor==='decline'?'此后再未提起那桩旧事。':p.gone?'故人已远。':p.helped?'“那次同行的事，我一直记得。”':s.level>=12&&p.rank<2?'“前辈，久仰。”':npc.goal+'。';
-   return '<section class="friend"><div><small>'+npc.trait+'　'+title+'</small><h3>'+npc.name+'</h3><p>'+greeting+'</p></div><div><p>交情 '+p.bond+' / 12　藏品 '+p.stock+'</p><footer>'+
+   return '<section class="friend"><div class="portrait" style="--npc:'+i*50+'%"></div><div><small>'+npc.trait+'　'+title+'</small><h3>'+npc.name+'</h3><p>'+greeting+'</p></div><div><p>交情 '+p.bond+' / 12　藏品 '+p.stock+'</p><footer>'+
    (p.gone?'':button(w.gifted&(1<<i)?'本季已赠':'赠药草 ×2','gift',i,s.grass>=2&&!(w.gifted&(1<<i))&&p.bond<12)+button('换灵髓 · '+cost+' 灵石','trade',i,p.stock&&s.coin>=cost))+'</footer></div>'+
     (requestOpen(w,i)?'<aside class="favor"><small>'+request.title+'</small><p>'+request.story+'</p><p>'+request.perk+'</p><footer>'+
      button('相助 · '+request.price,'help',i,s[request.key]>=request.cost)+button('婉拒 · 新增可换藏品','decline',i)+'</footer></aside>':'')+'</section>';
-  }).join('');
+  }).join('')+'</div>';
  }
  function retreat(w){
   return '<section class="hermit"><small>'+realmName(s)+' · '+s.school+'</small><h3>松风入定</h3><p>每季得 '+retreatGain(s)+' 修为、1 点心得，伤势痊愈。溢出修为转为剑意。</p><footer>'+
@@ -296,10 +307,15 @@ function createWorldView(refresh){
   const b=e.target.closest('button');
   if(!b||b.disabled)return;
   if(b.hasAttribute('data-close'))return dialog.close();
-  if(b.dataset.tab){page=b.dataset.tab;feedback=''}
+  if(b.hasAttribute('data-region')){
+   selected=Number(b.dataset.region);
+   feedback='';
+  }else if(b.dataset.tab){page=b.dataset.tab;feedback=''}
   else if(b.dataset.action){
    accrue();
+   const oldTurn=s.world.turn;
    feedback=worldAction(s,b.dataset.action,Number(b.dataset.index))||'条件已变化，请重新选择。';
+   if(s.world.turn!==oldTurn)selected=-1;
    save();
    refresh();
   }
@@ -308,6 +324,7 @@ function createWorldView(refresh){
  };
  return (destination='map')=>{
   if(!s.school||s.battle)return;
+  selected=-1;
   page=destination;
   feedback='';
   render();

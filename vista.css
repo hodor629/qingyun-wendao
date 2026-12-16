@@ -1,0 +1,429 @@
+:root {
+ --night:#0b1721;
+ --rim:#ddbb8070;
+ --ivory:#fff0ce;
+ --silk:linear-gradient(118deg,#ffe9b8,#e8bd78 65%,#ffdd9f);
+ --inkglass:linear-gradient(125deg,#182932f5,#0b1923f7);
+ --dock-size:clamp(78px,11vh,112px);
+}
+#crossing {
+ width:100%;max-width:none;background:#09151e;
+ --jade-edge:var(--rim);--jade-paper:var(--ivory);
+ font-family:var(--jade-title);
+}
+#crossing button,.field-dialog button,#cloudAtlas button {
+ font-family:var(--jade-title);transition:color .18s,border-color .18s,box-shadow .18s,filter .18s;
+}
+#crossing button:active,#cloudAtlas button:active{filter:brightness(1.2)}
+#crossing #cultivation{
+ background:
+  linear-gradient(90deg,#030d17cf,rgba(7,17,27,.74) 16%,rgba(7,17,27,.18) 41%,transparent 57%),
+  linear-gradient(0deg,#060f19ee,transparent 32%),url(art/sunset.webp) 50% 50%/cover;
+ isolation:isolate;
+}
+#terraceLight{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cultivation .cult-heading {
+ top:clamp(64px,15vh,174px);left:6.1%;text-shadow:0 3px 20px #020b11;
+}
+#cultivation .masthead {display:flex;align-items:center;gap:14px;color:#f7d393}
+#cultivation .masthead span {letter-spacing:.32em;font-size:17px}
+#cultivation .masthead i{height:1px;width:54px;background:linear-gradient(90deg,#d7aa67,#eac38e55)}
+#cultivation .masthead small{color:#efdbb5;letter-spacing:.12em;font-size:14px}
+#cultivation .cult-heading h1{
+ color:var(--ivory);margin:14px 0 10px -4px;font-size:clamp(56px,min(6.3vw,10vh),112px);
+ line-height:1.28;letter-spacing:.11em;font-weight:700;
+}
+#cultivation .cult-heading h1:after{
+ content:'云州';display:inline-block;vertical-align:top;writing-mode:vertical-rl;
+ font:normal .19em/1 var(--jade-title);letter-spacing:.13em;
+ padding:.26em .14em .18em;margin:.8em 0 0 .05em;color:#ffd8aa;
+ background:#a23222;border:1px solid #efad75;outline:1px solid #982f20;box-shadow:inset 0 0 0 2px #a23222;
+ border-radius:3px;transform:rotate(4deg);text-shadow:none;
+}
+#cultivation .cult-heading #cultRealm{
+ color:#f6e8cd;font-size:clamp(15px,1.3vw,21px);padding:0;
+ background:none;border:0;letter-spacing:.16em;margin:0;
+}
+#crossing:has(#cultivation:not([hidden])) .cult-controls{
+ width:clamp(345px,30vw,510px);bottom:calc(var(--dock-size) + 10vh);left:6.1%;
+ padding:0;transform:none;background:none;border:0;box-shadow:none;color:var(--ivory);
+ text-shadow:0 2px 5px #000;
+}
+#cultivation .cult-meter{max-width:none;font:normal 17px/1.55 var(--jade-title);margin:0 0 20px;letter-spacing:.06em;color:var(--ivory)}
+#cultivation .cult-meter progress{margin-top:10px;height:6px;box-shadow:0 0 0 1px var(--rim),0 0 15px #ffca721f}
+#cultivation .cult-meter progress::-webkit-progress-value {background:var(--silk);box-shadow:0 0 11px #ffe3a3}
+#cultivation .cult-actions {gap:16px}
+#cultivation .cult-actions button{
+ position:relative;letter-spacing:.15em;font-size:clamp(16px,1.27vw,22px);
+ height:clamp(48px,6.3vh,62px);border:1px solid #dfb777;
+ background:#10222ceb;color:#ffdfa4;border-radius:3px;
+ box-shadow:inset 0 0 0 3px #10222c,inset 0 0 0 4px #be9b6559,0 5px 15px #0003;
+}
+#cultivation .cult-actions #cultSit{
+ color:#32210f;background:var(--silk);border-color:#ffdf9a;
+ box-shadow:inset 0 0 0 3px #edc884,inset 0 0 0 4px #82561f88,0 5px 26px #ee962629;
+}
+#cultivation .cult-actions button:hover{filter:brightness(1.15);box-shadow:0 0 23px #e6bc7952}
+#cultivation .cult-controls .rise-hint{font:14px/1.6 var(--jade-title);margin-top:11px;color:#ecdfc6}
+#cultivation .cult-controls .rise-hint:empty{display:none}
+#cultivation .cult-controls #cultGoal {
+ border-top:1px solid var(--rim);padding:13px 0 4px;margin-top:14px;
+ font-size:16px;color:#ffdb95;text-shadow:0 1px 5px #000;
+}
+#cultGoal:before{content:'◆';font-size:.65em;margin-right:12px;vertical-align:middle}
+#cultGoal:after{content:'›';float:right;font-size:1.4em;line-height:.9;margin-right:4px}
+#cultivation.beginning :is(#cultGoal,#cultRiseHint,#cultRise,#cultProgress){display:none}
+#cultivation.beginning .cult-actions {grid-template-columns:min(245px,100%)}
+#cultivation.beginning #cultSit{letter-spacing:.34em}
+#cultivation.beginning #cultSit:after{content:' ›';margin-left:12px}
+#cultivation .terraceLinks{
+ position:absolute;right:3.5vw;bottom:calc(var(--dock-size) + 4vh);
+ display:flex;align-items:center;gap:10px;z-index:3;
+}
+#crossing #cultivation .terraceLinks button,#crossing:has(#cultivation:not([hidden])) #fieldTools button{
+ position:static;display:flex;align-items:center;justify-content:center;gap:7px;
+ margin:0;padding:8px 15px;min-height:40px;
+ background:linear-gradient(135deg,#142535ef,#101820ce);color:#ffe4b4;
+ font-size:15px;border-radius:3px;border:1px solid #d4b67a9c;
+ box-shadow:0 3px 16px #05131e33;letter-spacing:.08em;
+}
+#crossing #cultivation .terraceLinks button[hidden]{display:none}
+#crossing #cultivation .terraceLinks #cultWorld:not([hidden]){
+ background:linear-gradient(90deg,#071a2dec,#0b202bb5),url(art/yunzhou.webp) center/cover;
+ color:#ffeabc;border-color:#e2bd84;min-height:48px;font-size:18px;padding-inline:24px;
+}
+#crossing #cultivation .terraceLinks #cultWorld:after{content:'›';margin-left:8px}
+#crossing:has(#cultivation:not([hidden])) #fieldTools{
+ top:4vh;bottom:auto;left:auto;right:3.5vw;transform:none;
+ border:none;box-shadow:none;background:transparent;padding:0;gap:9px;
+}
+#crossing:has(#cultivation:not([hidden])) #fieldTools #returnHome{display:none}
+#crossing #fieldTools button:hover,#crossing #cultivation .terraceLinks button:hover{
+ filter:brightness(1.3);border-color:#ffe5a0;
+}
+#crossing.scenic :is(#fieldTools,#hubDock,.cult-heading,.cult-controls,#cultWorld,#cultBridge){visibility:hidden}
+#crossing.scenic .terraceLinks{bottom:3vh}
+#crossing.scenic #viewOnly{opacity:.45}
+#crossing.scenic #viewOnly:hover{opacity:1}
+#crossing #hubDock {
+ height:calc(var(--dock-size) + env(safe-area-inset-bottom));box-sizing:border-box;
+ padding:0 max(3vw,calc(50vw - 695px)) env(safe-area-inset-bottom);
+ gap:0;background:linear-gradient(#0b1925ec,#07131e 84%);border-top:1px solid var(--rim);
+ box-shadow:0 -18px 40px #040b1252,inset 0 4px #0a1621,inset 0 5px #cba77133;
+}
+#crossing #hubDock button{
+ flex-direction:row;gap:8%;background:none;border:none;border-radius:0;
+ font-size:clamp(15px,1.25vw,22px);color:#f7e7c8;letter-spacing:.11em;
+}
+#crossing #hubDock button+button:after{
+ content:'';position:absolute;left:0;height:55%;width:1px;
+ background:linear-gradient(transparent,#cda96d66,transparent);
+}
+#crossing #hubDock button .entrance-icon{
+ display:block;flex:none;width:clamp(42px,min(4.4vw,7vh),76px);height:auto;aspect-ratio:1;
+ background:url(art/treasures.webp) var(--x,0%) var(--y,0%)/400% 200%;
+ border:0;box-shadow:none;mix-blend-mode:screen;transition:transform .25s;
+}
+#hubDock button:nth-child(4n+2){--x:33.333%}
+#hubDock button:nth-child(4n+3){--x:66.667%}
+#hubDock button:nth-child(4n){--x:100%}
+#hubDock button:nth-child(n+5){--y:100%}
+#crossing #hubDock button:is(:hover,[aria-current=page]){background:linear-gradient(#f7c47710,#c8954630);color:#ffd897}
+#crossing #hubDock button:hover .entrance-icon{transform:translateY(-4px) scale(1.09)}
+#crossing:not(:has(#cultivation:not([hidden]))) #fieldTools{bottom:calc(var(--dock-size) + 5px + env(safe-area-inset-bottom))}
+#crossing #activityView{bottom:calc(var(--dock-size) + 47px + env(safe-area-inset-bottom))}
+#crossing #hubGuide{bottom:calc(var(--dock-size) + 52px + env(safe-area-inset-bottom))}
+@media(min-width:860px){
+ #crossing #activityView #rooms{height:calc(100dvh - var(--dock-size) - 85px)}
+}
+
+/* Mountain scroll and travelling companions */
+#cloudAtlas,dialog.field-dialog {
+ color:var(--ivory);border:1px solid #cfad72ab;border-radius:8px;
+ background:radial-gradient(ellipse at top left,#223d46,transparent 70%),#0a1823;
+ box-shadow:inset 0 0 0 4px #0b1a25,inset 0 0 0 5px #b8976036,0 25px 90px #020606b5;
+}
+#cloudAtlas {width:min(1180px,95vw);max-height:94dvh}
+#cloudAtlas::backdrop,dialog.field-dialog::backdrop{background:#010914ad;backdrop-filter:blur(8px)}
+#cloudAtlas .atlasHead h2{color:#ffe6ba;letter-spacing:.16em}
+#cloudAtlas nav button{letter-spacing:.15em;color:#ffe6bb}
+#cloudAtlas button,#cloudAtlas .friend{background:#142936;border-color:#d0ae746b;border-radius:4px}
+#cloudAtlas .atlasJourney{display:grid;grid-template-columns:2.25fr 1fr;gap:20px;align-items:center;margin-top:18px}
+#cloudAtlas .provinceMap{
+ position:relative;aspect-ratio:2/1;align-self:stretch;min-height:280px;width:100%;height:100%;
+ background:url(art/yunzhou.webp) center/100% 100%;border:1px solid #d8bf87;
+ box-shadow:inset 0 0 30px #2717004a;box-sizing:border-box;overflow:hidden;
+}
+#cloudAtlas .provinceMap button{
+ position:absolute;transform:translate(-50%,-50%);text-align:center;min-width:102px;
+ font-size:18px;letter-spacing:.1em;padding:6px 13px;
+ color:#ffeac0;background:#091a26e8;border:1px solid #e7c784;box-shadow:0 4px 13px #0006;
+}
+#cloudAtlas .provinceMap button:first-child{left:19%;top:61%}
+#cloudAtlas .provinceMap button:nth-child(2){left:50%;top:32%}
+#cloudAtlas .provinceMap button:nth-child(3){left:82%;top:59%}
+#cloudAtlas .provinceMap button[aria-pressed=true]{color:#231b10;background:var(--silk);outline:1px solid #ffe3ad;outline-offset:3px}
+#cloudAtlas .provinceMap button:before{
+ content:'';position:absolute;left:50%;top:-22px;transform:translateX(-50%) rotate(45deg);
+ width:10px;height:10px;background:#ffdd84;box-shadow:0 0 10px #ffae22;border:2px solid #4a2c0e;
+}
+#cloudAtlas .provinceMap small{display:block;font-size:12px;color:inherit;letter-spacing:0}
+#cloudAtlas .regionDetail h3 {font-size:30px;letter-spacing:.17em;color:#ffe1a9}
+#cloudAtlas .regionDetail footer{margin-top:16px}
+#cloudAtlas .regionDetail footer button:first-child{background:var(--silk);color:#251c10}
+#cloudAtlas .regionDetail p:last-child{font-size:13px;color:#b1c5c8}
+#cloudAtlas .companions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#cloudAtlas .companions .friend{display:block;padding:0 0 14px;margin:0;overflow:hidden}
+#cloudAtlas .companions .portrait{
+ height:clamp(155px,29vh,330px);
+ background:linear-gradient(transparent 65%,#142936),url(art/friends.webp) var(--npc) 19%/300% auto no-repeat;
+}
+#cloudAtlas .companions .friend>:not(.portrait){margin:0 16px}
+#cloudAtlas .companions .friend footer{margin:10px 0}
+#cloudAtlas .companions h3{color:#ffe3b2;font-size:25px}
+#cloudAtlas .companions button{background:#263d47;color:#ffddaa}
+#cloudAtlas .hermit{background:linear-gradient(90deg,#071724f5,transparent),url(art/sunset.webp) center 55%/cover;min-height:240px}
+#cloudAtlas .hermit p{max-width:48%}
+#cloudAtlas .hermit button{background:#0a1d2be6}
+@media(max-width:900px){
+ #cloudAtlas .atlasJourney{grid-template-columns:1fr;gap:12px}
+ #cloudAtlas .provinceMap{min-height:0;height:auto}
+ #cloudAtlas .companions{grid-template-columns:1fr}
+ #cloudAtlas .companions .portrait{float:left;width:35%;height:auto;aspect-ratio:2/3;margin-right:14px}
+ #cloudAtlas .companions .friend{padding:0 8px 0 0}
+ #cloudAtlas .companions .friend>:not(.portrait){margin:8px}
+ #cloudAtlas .companions .favor{clear:both}
+ #cloudAtlas .companions h3{font-size:20px}
+ #cloudAtlas .provinceMap button{font-size:14px;min-width:0;padding:4px 7px;line-height:1.3}
+ #cloudAtlas .provinceMap button:before{top:-15px;width:7px;height:7px}
+ #cloudAtlas .provinceMap small{font-size:11px}
+ #cloudAtlas .regionDetail p{margin:5px 0}
+ #cloudAtlas .hermit p{max-width:none}
+}
+
+/* Keep activity controls on top of the painted rooms. */
+#crossing #activityView {background:var(--night)}
+#crossing #activityView .activity-screen,#crossing .activity-nav{
+ background:var(--inkglass);border:1px solid var(--rim);border-radius:6px;
+ color:#f9ebd2;
+}
+#crossing #activityView .activity-screen{padding:clamp(15px,1.7vw,30px);font-size:clamp(15px,1.1vw,18px)}
+#crossing #activityView .activity-nav{padding:7px;gap:6px}
+#crossing #activityView .activity-nav button{
+ background:transparent;border:1px solid transparent;color:#eadabd;letter-spacing:.05em;border-radius:3px;
+}
+#crossing #activityView .activity-nav button[aria-current=page]{
+ background:linear-gradient(#c9a2651c,#c9a26533);border-color:#edc47b96;color:#ffe0a0;
+}
+#crossing #activityView .activity-screen :is(h2,h3){font-family:var(--jade-title);letter-spacing:.07em}
+#crossing #activityView .activity-screen article+article{padding-top:13px;margin-top:14px;border-top:1px solid #caa76844}
+#crossing #activityView .activity-screen button:not(.primary):not([aria-pressed=true]),
+#crossing #fieldTools button,dialog.field-dialog button:not(.primary){
+ color:#ffebcb;background:linear-gradient(150deg,#29434a,#152a39);border-color:#d0b5816b;border-radius:4px;
+}
+#crossing #activityView .activity-screen button:hover{filter:brightness(1.25);border-color:#ecd49b}
+#crossing #fieldTools{background:#0a1722;border-radius:5px}
+#crossing #activityView .roomName{background:linear-gradient(transparent,#06121fd9);padding:50px 5% 28px}
+#crossing #activityView .roomName h1{color:#ffedca;letter-spacing:.1em}
+#crossing #activityView .roomName small{color:#ffd694!important}
+@media(min-width:860px){
+ #crossing #activityView:not([hidden]) {
+  grid-template-columns:minmax(0,1fr) clamp(430px,39vw,690px);
+  gap:15px 0;padding:0 max(3vw,20px) 0 0;bottom:calc(var(--dock-size) + env(safe-area-inset-bottom));
+  grid-template-rows:auto auto minmax(100px,1fr);
+ }
+ #crossing #activityView #rooms {
+  grid-column:1 / -1;grid-row:1 / 4;height:calc(100dvh - var(--dock-size) - env(safe-area-inset-bottom));
+  border:0;border-radius:0;margin-right:min(-3vw,-20px);z-index:0;pointer-events:none;
+ }
+ #crossing #activityView #rooms .scStage{height:100%;width:100%}
+ #crossing #activityView #rooms:after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 30%,#08152240 58%,#081522a8),linear-gradient(0deg,#081522b5,transparent 38%);
+ }
+ #crossing #activityView .roomName {bottom:5%;background:none;text-shadow:0 3px 14px #040d13}
+ #crossing #activityView .roomName h1{font-size:clamp(38px,4.2vw,78px)}
+ #crossing #activityView :is(.activity-nav,.activity-screen,#activityStatus){position:relative;z-index:2;box-shadow:0 12px 44px #0004}
+ #crossing #activityView .activity-nav{margin-top:4vh}
+ #crossing #activityView .activity-nav[hidden]+.activity-screen{margin-top:0}
+ #crossing #activityView #activityStatus{margin-bottom:70px}
+ #crossing.insideRoom #fieldTools{left:auto;right:3vw;transform:none}
+}
+#crossing:has(#animatedBattle:not([hidden])) #fieldTools {bottom:auto}
+#crossing #animatedBattle .arenaControls {bottom:calc(var(--dock-size) + 12px);background:var(--inkglass);border:1px solid var(--rim);border-radius:6px}
+#animatedBattle .arenaMoves button{background:#233c46;border:1px solid #d4b77b80;color:#ffebbe}
+#animatedBattle .arenaTop h1{letter-spacing:.12em;color:var(--ivory)}
+#animatedBattle .fighters{bottom:32%}
+#crossing:not(.insideRoom) .bridgeFoot{bottom:calc(var(--dock-size) + 50px)}
+#crossing .fishing-controls{background:var(--inkglass);border-color:var(--rim)}
+@media(max-width:1050px){
+ #crossing #hubDock button{flex-direction:column;gap:1px;font-size:14px}
+ #crossing #hubDock button .entrance-icon{width:44px}
+ #crossing #hubDock{padding-inline:6px}
+ #crossing #cultivation .terraceLinks button{padding:7px 10px}
+ #crossing #cultivation .terraceLinks #cultWorld:not([hidden]){font-size:15px;padding-inline:11px}
+}
+@media(max-width:859px){
+ #crossing #activityView .activity-nav{margin:8px}
+ #crossing #activityView .activity-screen{margin:8px}
+ #crossing #activityView .roomName{padding:30px 16px 13px}
+}
+@media(max-width:759px){
+ :root{--dock-size:70px}
+ #crossing #cultivation{
+  background:linear-gradient(180deg,#0714218c,transparent 31%,transparent 53%,#061321de 75%,#07141df7 92%),
+   linear-gradient(90deg,#08172459,transparent 84%),url(art/sunset.webp) 75.5% 50%/cover;
+ }
+ #cultivation .cult-heading{left:5%;top:calc(64px + env(safe-area-inset-top))}
+ #cultivation .cult-heading h1{font-size:clamp(33px,9vw,52px);margin:5px 0}
+ #cultivation .masthead span,#cultivation .masthead small{font-size:12px}
+ #cultivation .masthead{gap:8px}
+ #cultivation .masthead i{width:24px}
+ #cultivation .cult-heading #cultRealm{font-size:13px;letter-spacing:.05em}
+ #crossing:has(#cultivation:not([hidden])) #fieldTools{top:calc(10px + env(safe-area-inset-top));gap:5px;right:4vw}
+ #crossing:has(#cultivation:not([hidden])) #fieldTools button{padding:5px 9px;min-height:32px;font-size:12px}
+ #crossing:has(#cultivation:not([hidden])) .cult-controls{
+  bottom:calc(var(--dock-size) + 62px + env(safe-area-inset-bottom));left:5%;width:90%;
+ }
+ #cultivation .cult-meter{font-size:14px;line-height:1.3;margin:0 0 10px}
+ #cultivation .cult-meter progress{margin-top:6px;height:4px}
+ #cultivation .cult-actions{gap:10px}
+ #cultivation .cult-actions button{height:42px;font-size:15px}
+ #cultivation .cult-controls #cultGoal{font-size:14px;min-height:32px;padding:7px 0 0;margin-top:6px}
+ #cultivation .cult-controls .rise-hint{font-size:12px;line-height:1.35;margin-top:6px}
+ #cultivation .terraceLinks{bottom:calc(var(--dock-size) + 10px + env(safe-area-inset-bottom));left:5%;right:5%;gap:6px}
+ #crossing #cultivation .terraceLinks button,#crossing #cultivation .terraceLinks #cultWorld:not([hidden]){
+  min-height:35px;font-size:13px;flex:auto;padding:5px 7px;
+ }
+ #crossing #hubDock button{font-size:12px;letter-spacing:.02em}
+ #crossing #hubDock button .entrance-icon{width:min(10.5vw,40px)}
+ #crossing #fieldTools button{padding:4px 6px;font-size:12px}
+ #crossing #fieldTools{gap:3px}
+ #crossing.scenic .terraceLinks{left:auto;bottom:12px}
+}
+@media(max-height:680px){
+ :root{--dock-size:60px}
+ #crossing #hubDock button .entrance-icon{width:33px}
+ #crossing #hubDock button{font-size:12px}
+ #cultivation .cult-heading{top:52px}
+ #cultivation .cult-heading h1{font-size:36px;margin:4px 0}
+ #cultivation .cult-meter{margin-bottom:7px}
+ #cultivation .cult-actions button{height:38px;min-height:34px}
+ #cultivation .cult-controls #cultGoal{margin-top:5px;padding-top:6px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ :root{--dock-size:49px}
+ #crossing #hubDock button{flex-direction:row;gap:3px;font-size:12px}
+ #crossing #hubDock button .entrance-icon{width:26px}
+ #cultivation .cult-heading{top:12px;left:4%}
+ #cultivation .cult-heading h1{font-size:28px;margin:0}
+ #cultivation .cult-heading #cultRealm{font-size:12px}
+ #crossing:has(#cultivation:not([hidden])) .cult-controls{width:46%;left:4%;bottom:calc(var(--dock-size) + 8px)}
+ #cultivation .terraceLinks{left:auto;right:2%;bottom:calc(var(--dock-size) + 10px);gap:5px}
+ #crossing #cultivation .terraceLinks button,#crossing #cultivation .terraceLinks #cultWorld:not([hidden]){min-height:32px;font-size:12px;padding:5px}
+ #cultivation .cult-controls .rise-hint{font-size:11px;margin-top:4px}
+ #cultivation .cult-meter{font-size:13px}
+ #cultivation .cult-actions button{font-size:13px;height:33px}
+ #cultivation .cult-controls #cultGoal{min-height:25px;font-size:13px;padding:2px 0}
+}
+@media(prefers-reduced-motion:reduce){
+ #crossing *,#cloudAtlas *{transition:none!important;animation:none!important}
+}
+/* The arena has its own action bar, independent of the main dock. */
+#crossing #animatedBattle:not([hidden]){
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ padding:clamp(16px,3vh,38px) 4vw max(12px,env(safe-area-inset-bottom));
+ background:linear-gradient(#08131fc9,transparent 47%,#080f1dd9),url(art/rooms/arena.webp?v=16) center 57%/cover;
+}
+#animatedBattle .arenaTop{
+ position:static;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+ padding-right:260px;margin-bottom:12px;
+}
+#animatedBattle .arenaTop small{display:none}
+#animatedBattle .arenaTop h1{font-size:clamp(27px,3.6vw,56px)}
+#animatedBattle .arenaTop p{margin:0;font-size:15px}
+#animatedBattle .arenaTop #foeIntent{max-width:100%;padding:6px 12px;border:1px solid var(--rim);background:#101b29d9;color:#ffe2a3;border-radius:3px}
+#animatedBattle .arenaTop #foeIntent.heavy{color:#ffd5b0;background:#632618de}
+#animatedBattle .fighters{
+ position:relative;inset:auto;align-self:stretch;min-height:0;
+ grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr));gap:2%;
+ width:min(100%,1400px);margin:0 auto;
+}
+#animatedBattle .fighter{
+ display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;min-height:0;gap:8px;
+}
+#animatedBattle .fighter img{min-height:0;height:100%;width:100%;align-self:end;object-fit:contain;object-position:center bottom}
+#animatedBattle .fighter .hpLabel{
+ display:grid;grid-template-columns:1fr auto;gap:6px;width:min(94%,340px);
+ box-sizing:border-box;padding:10px 14px;color:#f4dfb8;
+ border:1px solid var(--rim);background:var(--inkglass);border-radius:4px;
+ font-size:clamp(13px,1.2vw,19px);text-align:left;
+}
+#animatedBattle .hpLabel progress{grid-column:1/-1;max-width:none;height:7px}
+#crossing #animatedBattle .arenaControls{
+ position:static;justify-self:center;box-sizing:border-box;
+ width:min(100%,890px);margin:12px auto 0;padding:9px 13px 12px;
+}
+#animatedBattle #arenaLog{font-size:15px;background:transparent;padding:2px 0 6px}
+#animatedBattle .arenaMoves{gap:8px}
+#animatedBattle .arenaMoves button{min-height:44px;font-size:15px;letter-spacing:.05em;border-radius:3px}
+#animatedBattle .arenaMoves [data-move=skill]{background:var(--silk);color:#201b15}
+@media(max-width:859px){
+ #animatedBattle .arenaTop{gap:7px;padding-right:0;padding-top:32px}
+ #animatedBattle .arenaTop #foeIntent{flex-basis:100%;font-size:13px}
+ #animatedBattle .fighter .hpLabel{font-size:12px;padding:7px;gap:4px}
+ #animatedBattle .fighter img{object-position:center}
+ #animatedBattle .arenaMoves button{min-height:38px;font-size:13px}
+ #animatedBattle #arenaLog{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #crossing #animatedBattle:not([hidden]){padding:9px 2vw}
+ #animatedBattle .arenaTop{gap:7px;padding:0 205px 0 0;margin-bottom:6px}
+ #animatedBattle .arenaTop h1{font-size:20px}
+ #animatedBattle .arenaTop p,#animatedBattle .arenaTop #foeIntent{flex-basis:auto;padding:2px 5px;font-size:12px}
+ #animatedBattle .fighter{gap:2px}
+ #animatedBattle .fighter .hpLabel{width:60%;padding:3px 9px;font-size:12px}
+ #animatedBattle .arenaMoves{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+ #animatedBattle .arenaMoves button{font-size:12px;min-height:31px}
+ #crossing #animatedBattle .arenaControls{margin-top:4px;padding:4px}
+ #animatedBattle #arenaLog{margin:0;padding:2px;font-size:12px;max-height:2.7em}
+}
+#cloudAtlas .companions .portrait{background-position:center,var(--npc) 7%}
+@media(min-width:901px){
+ #cloudAtlas .companions .portrait{height:clamp(190px,34vh,360px)}
+}
+#animatedBattle #foeIntent:empty {display:none}
+body:has(#animatedBattle:not([hidden])) #notice,
+body:has(#crossing.scenic) #notice {visibility:hidden}
+@media(min-width:760px) and (max-aspect-ratio:6/5){
+ #crossing #cultivation{background-position:0 0,0 0,68% 50%}
+ #cultivation .terraceLinks{bottom:calc(var(--dock-size) + 2vh)}
+}
+@media(min-width:760px) and (max-width:950px){
+ #crossing #cultivation .terraceLinks button,#crossing #cultivation .terraceLinks #cultWorld:not([hidden]){padding:6px 10px;min-height:36px;font-size:14px}
+}
+@media(min-width:860px){
+ #crossing #activityView .activity-screen{margin-bottom:55px}
+ #crossing #activityView .activity-screen:has(+ #activityStatus:not(:empty)){margin-bottom:0}
+}
+dialog.field-dialog{box-sizing:border-box;padding:clamp(14px,2vw,26px);font-family:var(--jade-title)}
+dialog.field-dialog h2 {font-family:var(--jade-title);letter-spacing:.12em}
+dialog.field-dialog .field-heading{padding-bottom:10px;border-bottom:1px solid var(--rim)}
+dialog.field-dialog :is(.bag-grid,.collection-grid) li{
+ background:linear-gradient(155deg,#223846,#112330);border:1px solid #d9ba7e55;border-radius:5px
+}
+dialog.field-dialog .bag-grid li.bag-empty{background:#0c1a26;border:1px dashed #c7b58d42}
+dialog.field-dialog .bag-grid li:not(.bag-empty):hover{border-color:var(--jade-gold);box-shadow:inset 0 0 22px #fff1b21a}
+@media(min-width:860px){
+ dialog#bag{width:min(640px,90vw)}
+ dialog#fishBook{width:min(900px,90vw)}
+ dialog#fishBook .collection-grid{grid-template-columns:1fr 1fr}
+ dialog#fishBook .collection-grid li{padding:13px}
+ dialog#bag .bag-grid li{min-height:106px}
+ dialog#bag .bag-grid .game-icon{width:58px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #cloudAtlas[open],.field-dialog[open]{animation:unseal .28s ease-out}
+ .regionDetail,.companions .friend,.activity-screen:not([hidden]){animation:unseal .32s ease-out}
+ @keyframes unseal{from{opacity:.2;translate:0 9px}to{opacity:1;translate:0 0}}
+}
