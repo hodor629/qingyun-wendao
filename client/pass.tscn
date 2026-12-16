@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://pass.gd" id="1_pass"]
+[ext_resource type="Texture2D" path="res://art/pass.webp" id="2_bg"]
+[ext_resource type="Texture2D" path="res://art/steps.webp" id="3_walk"]
+[ext_resource type="Texture2D" path="res://art/walk.webp" id="4_doctor"]
+
+[node name="MountainPass" type="Node2D"]
+script = ExtResource("1_pass")
+
+[node name="Landscape" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+scale = Vector2(1.65,1.65)
+position = Vector2(0,-330)
+
+[node name="Trail" type="Node2D" parent="."]
+
+[node name="Doctor" type="Sprite2D" parent="."]
+texture = ExtResource("4_doctor")
+flip_h = true
+position = Vector2(2490,421)
+scale = Vector2(0.38,0.38)
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(410,501)
+
+[node name="Body" type="Sprite2D" parent="Player"]
+texture = ExtResource("3_walk")
+hframes = 3
+vframes = 2
+frame = 1
+position = Vector2(0,-76)
+scale = Vector2(0.52,0.52)
+
+[node name="Camera" type="Camera2D" parent="Player"]
+limit_left = 0
+limit_top = 0
+limit_right = 2927
+limit_bottom = 720
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+limit_smoothed = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Interface" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Chime" type="AudioStreamPlayer" parent="."]
