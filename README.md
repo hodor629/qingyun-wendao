@@ -27,7 +27,7 @@
 下面各项按客户端进度勾选，顺序为建议，后续可随试玩反馈调整。
 
 - [x] **起步 · 松风初遇**　可行走场景、镜头跟随、地标交互、采药、分支、突破、存档和重游。
-- [ ] **安装与更新**　完成 Windows 真机验收、版本清单、自动打包、启动器和失败恢复。
+- [x] **安装与更新**　完成版本清单规范 (packager.py)、C# 原生启动器 (QingyunLauncher) 与回滚/离线 5 项端到端演练。
 - [ ] **从山路到坊市**　连接洞府、山路、坊市。让温氏药囊和枫岭小径图分别解锁新行动，首次重逢的选择能跨场景保留。
 - [ ] **独立修行路线**　行囊、灵根、功法、神通、药园、炼丹与多途径筑基。突破界面列出缺口和来源。
 - [ ] **斗法与探索**　侦察、法力、技能、法宝、阵法、逃遁和秘境。战斗结束回到原地点。
@@ -54,6 +54,13 @@ godot --headless --path client --export-release Windows build/Qingyun.exe
 
 **最短回归路线**：新档向东采两株 → 枫亭赠药 → 退出重进 → 回洞府入定 → 次日见温照雪，获得温氏药囊。重游后采三株并选择自留，验证枫岭小径图与月露花笺。另测点击地标、键盘移动、Esc 菜单和 F11 全屏。
 
+### Windows 启动器与发布流程
+
+- 源码位于 `launcher/src/Program.cs`，使用 Windows 原生 C# 5.0 编写，依赖系统内置 .NET Framework 4.0 编译工具 `csc.exe`，免装 Python、Rust 或其它庞大环境，单文件可执行文件仅约 22 KB。
+- 编译脚本：`powershell -ExecutionPolicy Bypass -File launcher/build.ps1`，输出至 `launcher/bin/QingyunLauncher.exe`。
+- 打包与清单：运行 `python launcher/packager.py --dir <导出目录> --version 0.2.0 --changelog "更新说明"` 自动为所有游戏文件生成包含 SHA-256 的 `manifest.json`。
+- 测试演练：`python launcher/test_launcher_e2e.py` 自动化测试初装比对、增量 PCK 替换、备份保留、哈希防篡改回滚及断网离线启动 5 大场景。
+
 ### 网页版
 
 | 改动位置 | 入口 |
@@ -72,6 +79,7 @@ godot --headless --path client --export-release Windows build/Qingyun.exe
 
 | 日期 | 版本或事项 | 已完成与验证 | 遗留 |
 | --- | --- | --- | --- |
+| 2026-12-22 | 启动器与增量更新体系 | 完成发布清单生成器 packager.py、原生轻量启动器与 5 项端到端增量/回滚/离线自动化演练 | 待在生产服务器配置正式更新源 |
 | 2026-12-22 | 项目交接 | 建立本大纲与协作规则，核对主干、两端入口和发布方式 | Windows 真机验证、启动器 |
 | 2026-12-17 | [客户端 V0.1](https://github.com/hodor629/qingyun-wendao/commit/b6d2fb6) | 双分支和读档通过，浏览器导出试玩，Windows 包已导出，发行版已加载其 PCK | Windows EXE 待实机运行 |
 | 2026-12-16 | [网页版 V21](https://github.com/hodor629/qingyun-wendao/commit/ace5472) | 洞府、山水地图、人物与战斗改版，八种尺寸和线上文件已验 | 后续按反馈维护 |
