@@ -568,6 +568,7 @@ namespace QingyunLauncher
             };
             bg.RunWorkerCompleted += (s, e) =>
             {
+                btnAction.Enabled = true;
                 var res = (Tuple<bool, string>)e.Result;
                 if (!res.Item1)
                 {
@@ -579,7 +580,7 @@ namespace QingyunLauncher
                     }
                     else
                     {
-                        btnAction.Text = "重新重试";
+                        btnAction.Text = "重试检查";
                     }
                     return;
                 }
@@ -617,7 +618,15 @@ namespace QingyunLauncher
                 return;
             }
 
-            if (btnAction.Text == "立即更新")
+            if (btnAction.Text == "重试检查" || btnAction.Text == "检查更新")
+            {
+                btnAction.Enabled = false;
+                lblStatus.Text = "正在重新连接更新服务器...";
+                StartUpdateCheckBackground();
+                return;
+            }
+
+            if (btnAction.Text == "立即更新" || btnAction.Text == "重试更新")
             {
                 btnAction.Enabled = false;
                 btnOffline.Enabled = false;
@@ -673,6 +682,14 @@ namespace QingyunLauncher
         [STAThread]
         static int Main(string[] args)
         {
+            // 启用现代 TLS 1.2 / TLS 1.1 协议，防止请求 GitHub/HTTPS 报未能创建 SSL/TLS 安全通道
+            try
+            {
+                // 3072 = Tls12, 768 = Tls11
+                ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | (SecurityProtocolType)768 | SecurityProtocolType.Tls;
+            }
+            catch { }
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
