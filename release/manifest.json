@@ -1,0 +1,8 @@
+{
+  "game": "QingyunWendao",
+  "version": "0.1.0",
+  "min_launcher_version": "0.1.0",
+  "changelog": "【V0.1.0 松风初遇】\n1. 开放松风洞府至枫亭山路探索、采药与温照雪初遇剧情。\n2. 支持突破至炼气二层与次日重逢分支。\n3. 启用独立本地存档（%APPDATA%\\QingyunWendao\\Pass），后续更新绝不覆盖玩家进度。",
+  "total_size": 0,
+  "files": []
+}

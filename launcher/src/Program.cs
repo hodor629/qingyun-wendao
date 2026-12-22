@@ -41,7 +41,7 @@ namespace QingyunLauncher
     {
         public string UpdateUrl { get; set; }
         public string GameExe { get; set; }
-        public Config() { UpdateUrl = "https://raw.githubusercontent.com/hodor629/qingyun-wendao/main/release"; GameExe = "Qingyun.exe"; }
+        public Config() { UpdateUrl = "https://qingyun-wendao.673424645.workers.dev/release"; GameExe = "Qingyun.exe"; }
     }
 
     // 轻量 JSON 解析辅助类（不依赖任何第三方第三方库，兼容 .NET 4.0）
@@ -114,7 +114,7 @@ namespace QingyunLauncher
             if (q1 < 0) return "";
             int q2 = src.IndexOf('\"', q1 + 1);
             if (q2 < 0) return "";
-            return src.Substring(q1 + 1, q2 - q1 - 1).Replace("\\/", "/");
+            return src.Substring(q1 + 1, q2 - q1 - 1).Replace("\\/", "/").Replace("\\n", "\r\n").Replace("\\\\", "\\");
         }
 
         private static long ExtractLong(string src, string key)
@@ -590,7 +590,7 @@ namespace QingyunLauncher
 
                 if (pendingUpdates.Count == 0)
                 {
-                    lblStatus.Text = "当前已是最新版本 V" + core.RemoteManifest.Version + "，可直接开始游戏。";
+                    lblStatus.Text = core.CanLaunchGame() ? ("当前已是最新版本 V" + core.RemoteManifest.Version + "，可直接开始游戏。") : ("已同步至最新版本 V" + core.RemoteManifest.Version + "（将启动器放至游戏目录即可启动）");
                     prgBar.Value = 100;
                     btnAction.Text = "进入游戏";
                 }

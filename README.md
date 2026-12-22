@@ -58,7 +58,8 @@ godot --headless --path client --export-release Windows build/Qingyun.exe
 
 - 源码位于 `launcher/src/Program.cs`，使用 Windows 原生 C# 5.0 编写，依赖系统内置 .NET Framework 4.0 编译工具 `csc.exe`，免装 Python、Rust 或其它庞大环境，单文件可执行文件仅约 22 KB。
 - 编译脚本：`powershell -ExecutionPolicy Bypass -File launcher/build.ps1`，输出至 `launcher/bin/QingyunLauncher.exe`。
-- 打包与清单：运行 `python launcher/packager.py --dir <导出目录> --version 0.2.0 --changelog "更新说明"` 自动为所有游戏文件生成包含 SHA-256 的 `manifest.json`。
+- 打包与清单：运行 `python launcher/packager.py --dir <导出目录> --version 0.2.0 --changelog "更新说明"` 自动生成 `manifest.json`。
+- 线上更新源：已复用 Cloudflare Workers 静态托管（默认指向 `https://qingyun-wendao.673424645.workers.dev/release`），仓库根目录 `release/manifest.json` 随主干推送自动上线。
 - 测试演练：`python launcher/test_launcher_e2e.py` 自动化测试初装比对、增量 PCK 替换、备份保留、哈希防篡改回滚及断网离线启动 5 大场景。
 
 ### 网页版
@@ -79,7 +80,7 @@ godot --headless --path client --export-release Windows build/Qingyun.exe
 
 | 日期 | 版本或事项 | 已完成与验证 | 遗留 |
 | --- | --- | --- | --- |
-| 2026-12-22 | 启动器与增量更新体系 | 完成发布清单生成器 packager.py、原生轻量启动器与 5 项端到端增量/回滚/离线自动化演练 | 待在生产服务器配置正式更新源 |
+| 2026-12-22 | 启动器与增量更新体系 | 完成发布清单生成器 packager.py、原生轻量启动器与 5 项端到端增量/回滚/离线自动化演练 | 已接入 Cloudflare release/ 清单通道，待推送 main 生效并放入 Godot 导出包 |
 | 2026-12-22 | 项目交接 | 建立本大纲与协作规则，核对主干、两端入口和发布方式 | Windows 真机验证、启动器 |
 | 2026-12-17 | [客户端 V0.1](https://github.com/hodor629/qingyun-wendao/commit/b6d2fb6) | 双分支和读档通过，浏览器导出试玩，Windows 包已导出，发行版已加载其 PCK | Windows EXE 待实机运行 |
 | 2026-12-16 | [网页版 V21](https://github.com/hodor629/qingyun-wendao/commit/ace5472) | 洞府、山水地图、人物与战斗改版，八种尺寸和线上文件已验 | 后续按反馈维护 |
